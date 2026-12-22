@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: rick-mtb-hike
+    runtime: static
+    repo: https://github.com/bj-collab/rick-mtb-hike
+    branch: main
+    autoDeployTrigger: 'off'
+    buildCommand: python3 render_site.py
+    staticPublishPath: ./site
+    headers:
+      - path: /map-cache.js
+        name: Cache-Control
+        value: public, max-age=0, must-revalidate
+      - path: /compact/*
+        name: Cache-Control
+        value: public, max-age=86400
+      - path: /maps/*
+        name: Cache-Control
+        value: public, max-age=86400
+      - path: /net6/*
+        name: Cache-Control
+        value: public, max-age=604800
+      - path: /app-*.js
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /thumbs/*
+        name: Cache-Control
+        value: public, max-age=604800
