@@ -1,0 +1,842 @@
+<!doctype html><html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 28L14 4l8 13 3-7 7 18H1' fill='%23087661'/%3E%3C/svg%3E"><title>北京徒步 · Rick的户外地图</title>
+<meta name="description" content="探索北京山林步道、山顶与沿途风景，查看海拔剖面、补给和交通，规划自己的徒步路线。">
+<link rel="stylesheet" href="maplibre-gl.css"><style>*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#172a30;--sub:#627377;--border:#dde5e3;--paper:#fff;--lite:#f1f5f4;--accent:#087661;--tint:#e2f5ef;--gap:20px;--width:348px;--shadow:0 4px 18px #123f4920,0 1px 4px #13383b21;--left:calc(var(--width) + var(--gap)*2);--floor:36px}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft Yahei",sans-serif;background:#aed8e6;color:var(--ink);font-variant-numeric:tabular-nums}
+body,h1,h2,h3,p{margin:0}h1{font-size:19px;letter-spacing:-.5px}h2{font-size:18px}h3{font-size:15px}a,button{color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}button,input,select{font:inherit;border:0;background:none;color:inherit}button{padding:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;transition:background .16s,transform .16s}button:disabled{opacity:.45;cursor:default}button:active:not(:disabled){transform:scale(.965)}:focus-visible{outline:3px solid #4ca78b}button svg,a svg,i svg{width:19px;height:19px;flex:none;vertical-align:middle}a:hover{color:var(--accent)}.muted,small{color:var(--sub);font-size:12px}
+#map{position:fixed;inset:0}#map canvas:focus{outline:0}
+.box,#nav button,#tools button,#collapse,#legend,#msg{position:fixed;box-shadow:var(--shadow);background:var(--paper);border-radius:19px}
+#panel{top:var(--gap);left:var(--gap);width:var(--width);bottom:var(--floor);display:flex;flex-direction:column;overflow:hidden;transition:transform .22s}
+header,nav,.row,#tabs,#stats,footer{display:flex;align-items:center;gap:8px}
+header{padding:16px 16px 10px}header button,.row h2+button{margin-left:auto;color:var(--sub);min-width:28px;min-height:32px}
+nav{background:var(--lite);margin:0 16px 14px;padding:3px;border-radius:12px;gap:0}
+nav a{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;font-size:13px;font-weight:600;line-height:34px;color:var(--sub)}
+nav [aria-current]{background:var(--paper);color:var(--accent);box-shadow:0 1px 5px #18362b1e;border-radius:10px}
+#browse{flex:1;display:flex;flex-direction:column;min-height:0}#filters{padding:0 16px}
+#search{display:flex;align-items:center;background:var(--lite);border-radius:12px;gap:9px;padding:10px 12px;color:var(--sub)}
+#q{width:100%;font-size:14px;outline:0;color:var(--ink)}
+.row{margin-top:10px;flex-wrap:wrap}.row>*{min-width:0}
+select,.row button{border:1px solid var(--border);padding:7px 6px;border-radius:10px;font-size:12px;flex:1;min-height:34px;background:var(--paper)}
+.row h2+button{flex:0 0 auto;padding-inline:12px}
+#tabs{padding:0 17px;gap:20px;border-bottom:1px solid var(--border)}
+#tabs button{height:45px;font-size:13px;color:var(--sub);border-bottom:2px solid transparent;padding-top:2px}
+#tabs [aria-pressed=true]{color:var(--accent);border-color:currentColor}#count,.tag{color:var(--accent);background:var(--tint);font-size:11px;border-radius:6px;padding:1px 6px;font-weight:650}
+#list,#detail,#planner{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;flex:1;padding:0 16px 12px}
+.card{display:flex;width:100%;gap:13px;text-align:left;padding:15px 0;align-items:center;border-bottom:1px solid var(--border);font-weight:400}
+.card:hover h3{color:var(--accent)}.card>div{min-width:0;flex:1}.card h3,.card p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card p{font-size:12px;color:var(--sub);margin:5px 0}
+.card .photo,.card .sketch{width:84px;height:78px;border-radius:13px;object-fit:cover;background:var(--tint);flex:none}
+.metrics{display:flex;align-items:center;gap:10px;font-size:12px;white-space:nowrap;font-weight:600}.metrics svg{height:14px;width:14px;color:var(--sub);margin-right:3px}
+footer{font-size:12px;justify-content:space-between;border-top:1px solid var(--border);padding:11px 18px;color:var(--sub)}
+#collapse{top:45px;left:calc(var(--gap) + var(--width));width:24px;height:45px;border-radius:0 12px 12px 0;font-size:22px;transition:left .22s}
+.closed #panel{transform:translateX(-112%)}.closed #collapse{left:0}.closed{--left:20px}#handle{display:none}
+#tools,#nav{position:fixed;right:var(--gap);top:var(--gap);display:flex;gap:8px}#nav{top:86px;flex-direction:column}
+#tools button,#nav button{position:static;min-width:43px;height:43px;border-radius:14px}#nav button{font-size:21px}#tools .primary,.primary{background:var(--accent);color:white;padding:0 16px}#tools button[aria-pressed=true],.row button[aria-pressed=true]{background:var(--tint);color:var(--accent)}
+#tools button:hover,#nav button:hover{filter:brightness(.95)}
+#options{top:75px;right:var(--gap);width:208px;padding:16px}#options label{display:flex;align-items:center;gap:7px;padding:7px 0}
+input{accent-color:var(--accent)}
+#detail h2{margin:9px 0}#detail p,#planner p,dialog p{margin:10px 0;line-height:1.65}
+#detail a,#inside a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#back{color:var(--accent);font-size:13px}#detail .warning,#planner .warning{background:#fff4d8;color:#814617;padding:10px 12px;border-radius:11px;font-size:13px}
+#detail .scenes{display:flex;gap:6px;overflow-x:auto;margin:12px 0;scrollbar-width:thin;scroll-snap-type:x mandatory}
+.scenes button{flex:none;scroll-snap-align:start}.scenes img{width:196px;height:126px;border-radius:12px;object-fit:cover}.scenes button:only-child img{width:100%;height:156px}
+#detail .meta,#planInfo{margin:12px 0;font-size:13px;line-height:1.8}.meta b{font-weight:650}
+#credits{position:fixed;bottom:7px;left:var(--gap);padding:3px 7px;border-radius:6px;background:#152e34bd;color:#fff;font-size:10px}#credits button{font-weight:400}
+#profile{bottom:var(--floor);left:var(--left);right:var(--gap);padding:13px 19px}
+#stats{gap:clamp(10px,2vw,40px);font-size:12px;color:var(--sub)}#stats strong{font-size:18px;margin-left:5px;color:var(--accent)}
+#plot{height:103px;position:relative;margin-top:8px;cursor:crosshair;touch-action:none}#chart{width:100%;height:100%;overflow:visible}#tip{position:absolute;top:-10px;background:#17372e;color:white;padding:3px 7px;border-radius:7px;font-size:11px;white-space:nowrap;pointer-events:none}
+#legend{bottom:213px;right:var(--gap);font-size:11px;padding:6px 11px}#legend b{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 2px 0 6px;background:#118369}#legend b:nth-child(2){background:#e4a128}#legend b:nth-child(3){background:#ed651c}#legend b:nth-child(4){background:#be2650}
+dialog{border:0;background:var(--paper);border-radius:20px;padding:22px;color:var(--ink);width:min(590px,92vw);max-height:85dvh}dialog::backdrop{background:#081820a6}#dismiss{position:absolute;right:12px;top:12px;border-radius:50%;background:var(--lite);font-size:20px;width:32px;height:32px}#inside h2{padding-right:36px;margin-bottom:12px}#inside img{width:100%;max-height:55dvh;object-fit:contain;border-radius:12px}#inside .primary{height:39px;border-radius:11px}
+#msg{left:50%;transform:translateX(-50%);top:80px;background:#17332ff2;color:white;padding:10px 18px;max-width:80%;z-index:9}
+.maplibregl-popup-content{color:#17332f;padding:12px 20px 12px 13px;border-radius:12px}.maplibregl-popup-close-button{padding:3px 5px}.pin{width:17px;height:17px;border:3px solid white;border-radius:50%;background:#087661;box-shadow:0 1px 5px #0005}
+.maplibregl-ctrl-bottom-right{bottom:8px;right:8px}.maplibregl-ctrl-scale{border-color:#15342b;line-height:13px}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#f1f6fa;--sub:#a4b4bb;--border:#344042;--paper:#161f23;--lite:#263235;--accent:#51d6b0;--tint:#163c34}#tools .primary,.primary{background:#09765e}}
+@media(max-width:1090px){:root{--gap:12px;--width:315px}.card .photo,.card .sketch{width:70px;height:73px}.card{gap:9px}.metrics{gap:6px}}
+@media(max-width:780px){
+ :root{--gap:10px;--sheet:clamp(215px,37dvh,350px);--floor:calc(var(--sheet) + 20px)}
+ #panel{left:10px;right:10px;top:auto;bottom:10px;width:auto;height:var(--sheet);border-radius:21px;padding-top:15px;transition:height .24s}
+ #panel header{padding:0 15px 5px}h1{font-size:16px}header>svg{width:26px}nav{margin-bottom:8px}nav a{line-height:30px}
+ #handle{display:block;position:absolute;width:100%;height:19px;top:0}#handle:after{content:"";display:block;background:var(--border);margin:auto;border-radius:10px;width:52px;height:5px}
+ #tools button,#nav button{min-width:38px;height:38px;border-radius:12px}#tools{gap:6px}#tools .primary{padding:0 12px;font-size:13px}
+ #nav{top:60px;gap:5px}#options{top:54px;z-index:4}#collapse{display:none}
+ #search{padding:7px 10px}#q{font-size:16px}#filters .row{display:none}#tabs button{height:35px}footer{display:none}
+ .expanded #panel{height:78dvh}.expanded #filters .row,.expanded footer{display:flex}
+ #profile{left:10px;right:10px;padding:8px 12px}
+ #plot{height:65px;margin-top:4px}#stats{justify-content:space-between;gap:2px;font-size:10px}#stats strong{display:block;font-size:14px;margin:0}#legend{bottom:calc(var(--floor) + 125px)}
+ .viewing:not(.expanded) #panel header,.viewing:not(.expanded) #panel nav{display:none}
+ .viewing{--sheet:clamp(140px,24dvh,225px);--floor:calc(var(--sheet) + 20px)}
+ .expanded #profile,.expanded #legend{display:none}
+ #credits{left:9px;bottom:var(--floor);font-size:9px}.viewing #credits{bottom:calc(var(--floor) + 122px)}.expanded #credits,.maplibregl-ctrl-bottom-right{display:none}
+ #detail h2{font-size:16px;margin:4px 0}#planner .row{margin-top:4px}
+ .scenes img{height:88px;width:145px}#detail .scenes{margin:6px 0}
+ #panel:before{content:"";position:absolute;top:7px;left:calc(50% - 25px);pointer-events:none}
+}
+@media(max-height:560px){#nav{gap:4px}#nav button{height:32px}#profile{padding:6px 10px}#plot{height:48px}#panel header{padding-block:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#search svg{width:18px;height:18px;flex:none}
+#detail .scenes button:only-child{width:100%}
+#panel .metrics svg{width:15px;height:15px}
+#map .maplibregl-ctrl-scale{background:#ffffffba;border-radius:3px;padding:1px 5px}
+#nav{pointer-events:auto}
+#options{z-index:5}
+#legend{pointer-events:none}
+#tools{z-index:3}
+@media(max-width:780px){#panel{z-index:2}.expanded #panel{z-index:4}#options{z-index:6}#panel header h1{font-size:16px}#handle{touch-action:none}#credits{z-index:1}#profile{z-index:1}.viewing #panel:not([hidden]){min-height:136px}.viewing #credits{bottom:auto;top:9px;left:8px;font-size:9px;max-width:95px}.viewing #credits button{font-size:9px}}
+@media(max-height:570px) and (max-width:780px){#panel{height:165px}#panel header{display:none}#panel nav{margin-bottom:4px}#nav{top:55px}.expanded #panel{height:80dvh}.expanded #panel header{display:flex}#profile{bottom:183px}#legend{bottom:278px}}
+
+#imageryCredit{position:fixed;top:calc(var(--gap) + 48px);right:calc(var(--gap) + 48px);background:#152e34c7;color:white;font-size:10px;padding:3px 7px;border-radius:6px;pointer-events:none}
+nav a{gap:4px;white-space:nowrap}
+@media(max-width:780px){#imageryCredit{top:55px;right:56px;font-size:9px}.viewing #credits{top:78px;max-width:120px}nav a svg{display:none}}
+@media(max-width:370px){#tools button{min-width:35px}#tools .primary{padding:0 8px}}
+
+#imageryCredit{pointer-events:auto;text-align:right}#imageryCredit img{vertical-align:middle}#imageryCredit a{color:white} @media(max-width:780px){.viewing #credits{top:97px}}
+</style>
+<link rel="preload" as="script" href="maplibre-gl.js" fetchpriority="high"><link rel="preload" href="catalog.json" as="fetch" crossorigin="anonymous"><link rel="preload" href="photos.json" as="fetch" crossorigin="anonymous">
+</head><body>
+<main id="map" aria-label="北京徒步地图"></main>
+<div id="imageryCredit" hidden>Esri · Vantor · Earthstar Geographics · GIS Community</div>
+<div id="tools">
+<button id="plan" class="primary"><i data-icon="route"></i>规划徒步</button>
+<button id="satellite" title="切换至高清卫星图" aria-pressed="false">卫星</button>
+<button id="tilt" aria-pressed="false">3D</button>
+<button id="layers" title="图层" aria-label="图层"><i data-icon="layers"></i></button>
+<button id="offline" title="离线地图" aria-label="离线地图"><i data-icon="download"></i></button>
+</div>
+<div id="options" hidden class="box">
+<strong>地图显示</strong><label><input id="unverified" type="checkbox">待核实步道 · 虚线（<span id="candidateCount"></span>）</label>
+<label><input id="pics" type="checkbox" checked>实景照片</label>
+<label><input id="summits" type="checkbox" checked>山峰与海拔</label>
+<label><input id="supply" type="checkbox" checked>补给与厕所</label>
+<label><input id="stops" type="checkbox" checked>交通站点</label>
+<label><input id="slopes" type="checkbox">按坡度着色</label>
+<small>补给与交通在放大后显示。坡度按绝对值估算。</small>
+</div>
+<div id="nav"><button id="home" title="北京全图" aria-label="北京全图"><i data-icon="focus"></i></button><button id="locate" aria-label="我的位置" title="我的位置"><i data-icon="locate"></i></button>
+<button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button></div>
+<aside id="panel" class="box">
+<button id="handle" aria-label="展开或折叠面板"></button>
+<header><svg width="31" height="28" viewBox="0 0 48 40"><path d="M2 33 20 4l8 13 5-8 14 24H34l-7-11L20 33Z" fill="var(--accent)"/><path d="m10 33 10-16 4 6-6 10" fill="white"/><path d="M25 33l4-6 4 6" fill="#50c7a9"/></svg><h1>Rick的户外地图</h1><button id="info" aria-label="说明与数据来源"><i data-icon="info"></i></button></header>
+<nav><a href="../"><i data-icon="bike"></i>北京骑行</a><a href="../hike/" aria-current="page"><i data-icon="hike"></i>北京徒步</a><a href="../hk/"><i data-icon="hike"></i>香港徒步</a></nav>
+<section id="browse">
+<div id="filters"><label id="search"><i data-icon="search"></i><input id="q" type="search" placeholder="搜索山径、山峰、地名" aria-label="搜索山径、山峰、地名"></label>
+<div class="row"><select id="group" aria-label="远足径"><option value="">精选步道</option></select><select id="length" aria-label="距离"><option value="">全部距离</option><option value="short">5 km 以内</option><option value="mid">5–10 km</option><option value="far">超过 10 km</option></select>
+<select id="order" aria-label="排序"><option value="">推荐顺序</option><option value="km">距离最短</option><option value="up">爬升最少</option><option value="id">按编号</option></select></div></div>
+<div id="tabs"><button id="routesTab" aria-pressed="true">探索路线 <b id="count"></b></button><button id="photosTab" aria-pressed="false">实景相册</button></div>
+<div id="list">正在读取山径…</div></section>
+<section id="detail" hidden></section>
+<section id="planner" hidden>
+<div class="row"><h2>徒步规划</h2><button id="finish">结束规划</button></div>
+<p id="hint" role="status">点击地图选择起点，沿步行路网自动连接。</p>
+<div class="row"><button id="undo">撤销</button><button id="reset">清空</button><button id="exit">找附近车站</button></div>
+<div class="row"><button id="saveLine">导出 GPX</button><button id="lineFit">查看全线</button></div>
+<div id="planInfo"></div>
+<p class="muted">路线仅供参考，遵守防火封山规定，雨后勿涉水，留意封路和现场指示。路网可能包含陡坡与阶梯。交通接驳只按地图路径估算，不代表当前开放或有车。请核对现场标识及班次。</p>
+</section>
+<footer><a href="https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202611/t20261103_4930070.html" target="_blank" rel="noopener">防火提示 ↗</a><a href="https://yllhj.beijing.gov.cn/" target="_blank" rel="noopener">园林绿化局 ↗</a><a href="https://www.weather.com.cn/weather/101010100.shtml" target="_blank" rel="noopener">天气 ↗</a></footer>
+</aside>
+<button id="collapse" title="切换路线列表" aria-label="切换路线列表">‹</button>
+<div id="profile" class="box" hidden><div id="stats"></div><div id="plot"><svg id="chart" preserveAspectRatio="none"></svg><span id="tip" hidden></span></div></div>
+<div id="legend" hidden>坡度 <b></b>0–8% <b></b>8–16% <b></b>16–25% <b></b>≥25%</div>
+<div id="credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <button id="about">高程与来源</button></div>
+<div role="status" id="msg" hidden></div>
+<dialog id="modal"><button id="dismiss" aria-label="关闭">×</button><div id="inside"></div></dialog>
+<script src="maplibre-gl.js"></script><script>
+// Use metres travelled rather than GPS point count. Never use screen pixels,
+// zoom or chart exaggeration to compute ascent. Disjoint spans reset the filter.
+function grades(parts){
+ let up=0,down=0,peak=-Infinity,low=Infinity
+ const plotted=[]
+ for(const part of parts){
+  if(part.length<2)continue
+  const a=part[0][3],b=part.at(-1)[3]
+  if(!(b>a))continue
+  const n=Math.min(60000,Math.max(2,Math.ceil((b-a)/.015))),step=(b-a)/n
+  const raw=new Float64Array(n+1),clean=new Float64Array(n+1),profile=new Float64Array(n+1)
+  let k=1
+  for(let i=0;i<=n;i++){
+   const d=a+i*step
+   while(k<part.length-1&&part[k][3]<d)k++
+   const l=part[k-1],r=part[k]
+   const f=Math.max(0,Math.min(1,(d-l[3])/(r[3]-l[3]||1)))
+   raw[i]=l[2]+f*(r[2]-l[2])
+  }
+  // Remove isolated impulses without flattening continuous gradients.
+  for(let i=0;i<=n;i++){
+   const l=raw[Math.max(0,i-1)],v=raw[i],r=raw[Math.min(n,i+1)]
+   clean[i]=Math.min(Math.max(l,r)+1,Math.max(Math.min(l,r)-1,v))
+  }
+  const span=m=>Math.min(n,Math.max(1,Math.round(m/(step*1000))))
+  function blur(z,i,r){
+   let sum=0,weight=0
+   for(let j=Math.max(0,i-r);j<=Math.min(n,i+r);j++){
+    const t=1-Math.abs(j-i)/(r+1)
+    sum+=t*t*z[j];weight+=t*t
+   }
+   return sum/weight
+  }
+  const near=span(135),far=span(245),windowSize=span(180)
+  for(let i=0;i<=n;i++){
+   const left=clean[Math.max(0,i-windowSize)],right=clean[Math.min(n,i+windowSize)]
+   const relief=Math.max(Math.abs(right-left),Math.abs(clean[i]-left),Math.abs(clean[i]-right))
+   const t=Math.min(1,Math.max(0,(relief-5)/14))
+   const radius=Math.round(far+(near-far)*t)
+   // Keep endpoint heights of a sustained climb.
+   const r=Math.min(radius,Math.min(i,n-i)+Math.round(3*(1-t)))
+   profile[i]=blur(clean,i,r)
+   peak=Math.max(peak,profile[i]);low=Math.min(low,profile[i])
+  }
+  // Confirm reversals by prominence. A shallow dip in a climb is counted
+  // once as part of the larger climb, never as dozens of small ascents.
+  let base=profile[0],high=base,bottom=base,direction=0
+  // A sustained gentle trend can be real below 10 m. Require its
+  // reversal to persist over distance before using a smaller threshold.
+  let hiAt=0,loAt=0
+  for(let i=0;i<=n;i++){
+   const v=profile[i]
+   if(v>high){high=v;hiAt=i}
+   if(v<bottom){bottom=v;loAt=i}
+   const revFrom=direction>0?hiAt:direction<0?loAt:high-v>v-bottom?hiAt:loAt
+   const sustained=(i-revFrom)*step>.45&&Math.abs(blur(profile,i,span(145))-profile[revFrom])>=6
+   const threshold=sustained?6:10
+   if(direction>=0&&high-v>=threshold){
+    up+=high-base;base=high;bottom=v;loAt=i;direction=-1
+   }else if(direction<=0&&v-bottom>=threshold){
+    down+=base-bottom;base=bottom;high=v;hiAt=i;direction=1
+   }
+  }
+  const last=profile[n]
+  if(direction>0){up+=high-base;down+=high-last}
+  else if(direction<0){down+=base-bottom;up+=last-bottom}
+  else {up+=Math.max(0,last-base);down+=Math.max(0,base-last)}
+  // Extra visual smoothing is independent from the elevation ledger.
+  const display=span(160)
+  for(let i=0;i<=n;i++)plotted.push([a+i*step,blur(profile,i,Math.min(i,n-i,display)),i===0])
+ }
+ if(!plotted.length)peak=low=parts[0]?.[0]?.[2]??0
+ return {up,down,plotted,peak,low,terrainVersion:4}
+}
+function elevationBounds(low,peak){
+ if(low>=0&&peak<=130)return [0,150,3]
+ const spread=peak-low,step=spread<130?50:spread<350?100:spread<850?200:spread<1600?400:500
+ const bottom=Math.floor((low-3)/step)*step
+ const top=Math.max(bottom+3*step,Math.ceil((peak+4)/step)*step)
+ return [bottom,top,Math.round((top-bottom)/step)]
+}
+
+;'use strict'
+const bj=/\/hike\/(?:index\.html)?$/.test(location.pathname),lonKm=bj?85:102.98,latKm=bj?111.1:111.05
+const $=s=>document.getElementById(s),body=document.body,small=()=>innerWidth<=780
+const icons={info:'M12 11v5m0-9v.1 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6',hike:'M14 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0 M8 21l3-8 1-6 4 4h3M11 13l4 3v5M8 8l-2 5M19 9v12',bike:'M9 16a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M23 16a4 4 0 1 1-8 0 4 4 0 1 1 8 0M5 16l4-8 4 8H5l4-8h7m-2-3h2l3 11M7 6h3',route:'M7 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0H18a3 3 0 1 0 0-6H6a3 3 0 1 1 0-6h11m5 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',layers:'m2 7 10-5 10 5-10 5z M2 12l10 5 10-5M2 17l10 5 10-5',download:'M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6',locate:'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 2v4M2 12h4M18 12h4M12 18v4m2-10a2 2 0 1 1-4 0 2 2 0 1 1 4 0',focus:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M8 12h8M12 8v8',up:'m2 19 6-10 3 5 5-10 6 15z',time:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2'}
+function icon(k){return '<svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'}
+document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon))
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const link=(url,t)=>'<a rel="noopener" target="_blank" href="'+esc(url)+'">'+esc(t)+' ↗</a>'
+let timer
+function message(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('msg').hidden=true,3700)}
+function modal(t){$('inside').innerHTML=t;$('modal').showModal()}
+$('dismiss').onclick=()=>$('modal').close()
+$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').close()}
+const get=async n=>{const r=await fetch(n);if(!r.ok)throw Error('加载失败 '+n);return r.json()}
+const C={x:'#b3443e',m:'#1468b0',l:'#bc5724',h:'#007757',w:'#7950aa'}
+const d=(a,b)=>Math.hypot((a[0]-b[0])*lonKm,(a[1]-b[1])*latKm)
+const fmt=t=>Math.floor(Math.ceil(t)/60)+'时'+String(Math.ceil(t)%60).padStart(2,'0')+'分'
+const bounds=bj?[115.38,39.4,117.57,41.085]:[113.79,22.13,114.51,22.57],extent=bj?[[115.52,39.58],[117.4,41.03]]:[[113.833,22.184],[114.43,22.545]]
+const absolute=s=>new URL('.',location.href).href+s
+const src=(type,path,minzoom,maxzoom,extra={})=>({type,tiles:[absolute(path)],minzoom,maxzoom,bounds,...extra})
+const map=new maplibregl.Map({container:'map',attributionControl:false,center:bj?[116.42,40.23]:[114.16,22.36],zoom:bj?7:9,pixelRatio:Math.min(devicePixelRatio,2),maxTileCacheSize:small()?84:170,cancelPendingTileRequestsWhileZooming:true,fadeDuration:150,maxZoom:18,minZoom:bj?6.55:8.6,maxPitch:65,renderWorldCopies:false,style:{version:8,sources:{
+ beyond:src('raster','land/{z}-{x}-{y}.webp',bj?7:8,bj?9:11,{tileSize:512,bounds:bj?[114.85,39.02,118.12,41.55]:[113.47,22.01,114.77,22.79]}),
+ base:src('raster','land/{z}-{x}-{y}.webp',bj?10:12,bj?11:13,{tileSize:512}),
+ markers:src('vector','poi/{z}-{x}-{y}.pbf',bj?10:11,bj?10:11),
+ ways:src('vector','roads/{z}-{x}-{y}.pbf',bj?7:9,bj?12:13)
+},layers:[{id:'sea',type:'background',paint:{'background-color':bj?'#d3dfc8':'#a6d5e9'}},{id:'outer',type:'raster',source:'beyond',paint:{'raster-fade-duration':70}},{id:'land',type:'raster',source:'base',minzoom:bj?9.5:11.5,paint:{'raster-fade-duration':130}}]}})
+map.addControl(new maplibregl.ScaleControl({unit:'metric',maxWidth:90}),'bottom-right')
+const fc=features=>({type:'FeatureCollection',features})
+const pt=(coordinates,properties={})=>({type:'Feature',geometry:{type:'Point',coordinates},properties})
+const line=(coordinates,properties={})=>({type:'Feature',geometry:{type:'LineString',coordinates},properties})
+const g=s=>['get',s]
+function geo(id,features=[]){map.addSource(id,{type:'geojson',data:fc(features),tolerance:.25})}
+function set(id,f){map.getSource(id)?.setData(fc(f))}
+function layer(id,type,source,paint,layout={},minzoom=0,extra={}){map.addLayer({id,type,source,paint,layout,minzoom,...extra})}
+function text(id,s,z,color,size,opt={},extra={}){const local=['places','summits','supply','stops'].includes(s)
+ if(local)extra['source-layer']=s
+ layer(id,'symbol',local?'markers':s,{'text-color':color,'text-halo-color':'#ffffffef','text-halo-width':1.65},{'text-field':g('n'),'text-font':['Arial'],'text-size':size,'text-padding':5,...opt},z,extra)}
+const scale=(...a)=>['interpolate',['linear'],['zoom'],...a]
+for(const key of ['plan','layers','tilt','satellite','home','photosTab','routesTab'])$(key).disabled=true
+const ready=new Promise(resolve=>map.once('style.load',resolve))
+let trails=[],photos=[],poi=[],shown=[],current=null,planning=false,album=false,active=null,hoverPin
+const relation=r=>r.id[0],tone=r=>r.candidate?'#a3551c':C[relation(r)]||'#116e65'
+function baseLayers(){
+ const road={'source-layer':'r'},solid={'line-cap':'round','line-join':'round'}
+ const major={...road,filter:['<=',g('t'),3]}
+ layer('edge','line','ways',{'line-color':'#b0b4a6','line-opacity':.65,'line-width':scale(9,.6,13,2.4,17,8)},solid,bj?7:9,major)
+ layer('road','line','ways',{'line-color':['case',['==',g('t'),1],'#fff2c4','#fffdf7'],'line-width':scale(9,.36,13,1.8,17,6.5)},solid,bj?7:9,major)
+ layer('paths','line','ways',{'line-color':['case',['==',g('t'),6],'#a4502c','#5c6646'],'line-opacity':.78,'line-width':scale(12,.6,15,1.5,17,2.5),'line-dasharray':[3,1.8]},{},12,{...road,filter:['>=',g('t'),4]})
+ text('roadlabel','ways',14,'#646456',11,{'symbol-placement':'line','text-padding':2},{...road,filter:['has','n']})
+ const towns=bj?[['北京',116.4,39.91],['海淀',116.30,39.98],['房山',116.14,39.75],['门头沟',116.10,39.94],['怀柔',116.63,40.32],['昌平',116.23,40.22],['密云',116.844,40.38],['平谷',117.12,40.14],['顺义',116.65,40.13],['延庆',115.98,40.46],['大兴',116.34,39.73],['通州',116.66,39.90]]:[['大屿山',113.95,22.249],['北京岛',114.19,22.262],['西贡',114.272,22.381],['九龙',114.175,22.322],['新界',114.104,22.453],['沙田',114.19,22.38],['屯门',113.976,22.393],['大埔',114.166,22.453],['元朗',114.03,22.44],['南丫岛',114.128,22.202],['东涌',113.94,22.29],['粉岭',114.14,22.498],['塔门',114.36,22.47],['赤柱',114.212,22.22],['清水湾',114.29,22.30]]
+ geo('towns',towns.map(([n,x,y])=>pt([x,y],{n})))
+
+ for(const s of ['trails','chosen','pins','pics','labels'])geo(s)
+ geo('pending')
+ layer('possible','line','pending',{'line-color':'#ae5722','line-dasharray':[3,2],'line-width':scale(8,2,14,3.6)},solid)
+ for(const [id,w,c] of [['halo',6,'#ffffffed'],['tracks',3,g('color')]])
+  layer(id,'line','trails',{'line-width':scale(9,w*.7,13,w,16,w+1),'line-color':c,'line-opacity':.95},solid)
+ layer('selectedOutline','line','chosen',{'line-color':'white','line-width':7.5},solid)
+ layer('selected','line','chosen',{'line-color':g('color'),'line-width':4.6},solid)
+ text('placenames','places',12,'#334b4e',12)
+ text('districts','towns',bj?6:8,'#2e494d',scale(9,13,12,16),{},{maxzoom:13.2})
+ text('peaks','summits',11.4,'#654335',12,{'symbol-sort-key':g('rank'),'text-padding':11})
+ text('transit','stops',14.4,'#285db1',11,{'text-padding':12})
+ text('services','supply',13.7,'#115b5e',12,{'text-padding':10})
+ text('title','labels',bj?6:8,g('color'),13,{'text-padding':12,'text-offset':[0,-1.15]})
+ const c=document.createElement('canvas');c.width=c.height=64
+ const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(32,32,30,0,Math.PI*2);ctx.fill();ctx.fillStyle='#204843';ctx.beginPath();ctx.arc(32,32,26,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(16,23,32,21);ctx.fillRect(25,19,13,6);ctx.fillStyle='#204843';ctx.beginPath();ctx.arc(32,33,7,0,7);ctx.fill()
+ map.addImage('camera',ctx.getImageData(0,0,64,64),{pixelRatio:2})
+ layer('photos','symbol','pics',{}, {'icon-image':'camera','icon-size':scale(9,.68,14,.91),'icon-padding':7})
+ layer('endpoints','circle','pins',{'circle-color':g('color'),'circle-radius':6,'circle-stroke-width':2.5,'circle-stroke-color':'white'})
+}
+function fit(points,animate=true){
+ if(!points.length)return
+ const b=new maplibregl.LngLatBounds();points.forEach(p=>b.extend(p))
+ const mobile=small(),bottom=!$('profile').hidden?$('profile').offsetHeight+15:0
+ const pad=mobile?{top:74,bottom:Math.min(innerHeight*.66,$('panel').offsetHeight+bottom+34),left:24,right:53}:{top:88,bottom:bottom+57,left:body.classList.contains('closed')?46:$('panel').offsetWidth+65,right:78}
+ map.fitBounds(b,{padding:pad,duration:animate?500:0,maxZoom:15.7,bearing:0})
+}
+$('home').onclick=()=>{body.classList.remove('expanded');fit(extent)}
+// Same online World Imagery layer as the Beijing bicycle map. Keep terrain,
+// photos and road labels in place while the current viewport streams in.
+const satButton=$('satellite'),satCredits=$('imageryCredit')
+let satEnabled=false,failedTiles=0
+function setAerial(on){
+ if(on&&!navigator.onLine){message('卫星影像需要联网，离线可继续使用地形图');return}
+ if(!map.getSource('imagery')&&on){
+  const world='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false'
+  const ortho='https://mapapi.hkmapservice.gov.hk/gs/api/v1.0.0/xyz/imagery/WGS84/{z}/{x}/{y}.png'
+  // Cover the moving view with a few coarser images before detail arrives.
+  map.addSource('preview',{type:'raster',tiles:[world],tileSize:1024,minzoom:3,maxzoom:16})
+  map.addLayer({id:'quick',type:'raster',source:'preview',paint:{'raster-fade-duration':90}},'edge')
+  map.addSource('imagery',{type:'raster',tiles:[world],tileSize:256,minzoom:3,maxzoom:19})
+  map.addLayer({id:'aerial',type:'raster',source:'imagery',paint:{'raster-fade-duration':145,'raster-saturation':.05,'raster-contrast':.03}},'edge')
+  if(!bj){
+   map.addSource('ortho',{type:'raster',tiles:[ortho],tileSize:256,bounds,minzoom:15,maxzoom:20})
+   map.addLayer({id:'lands',type:'raster',source:'ortho',minzoom:16,layout:{visibility:'none'},paint:{'raster-fade-duration':200}},'edge')
+   satCredits.insertAdjacentHTML('beforeend','<span id="landsCredit" hidden><br><a target="_blank" rel="noopener" href="https://mapapiportal.hkmapservice.gov.hk/disclaimer">© Aerial Photograph from Lands Department <img height="20" alt="地政总署" src="https://api.hkmapservice.gov.hk/mapapi/landsdlogo.jpg"></a></span>')
+  }
+ }
+ satEnabled=on;failedTiles=0
+ for(const layer of ['quick','aerial'])if(map.getLayer(layer))map.setLayoutProperty(layer,'visibility',on?'visible':'none')
+ if(!bj)refineHK()
+ satButton.setAttribute('aria-pressed',on);satCredits.hidden=!on
+ satButton.title=on?'切换至地形图':'切换至高清卫星图'
+ for(const [id,normal,dim] of [['edge',.65,.13],['road',1,.38],['paths',.78,.94]])map.setPaintProperty(id,'line-opacity',on?dim:normal)
+ // Stop fetching hidden raster detail once the imagery layer has settled.
+ if(!on)map.setLayoutProperty('land','visibility','visible')
+ map.setMaxZoom(on&&!bj&&landsReady?19:18)
+ map.setPaintProperty('paths','line-color',on?'#f4e4ac':['case',['==',g('t'),6],'#a4502c','#5c6646'])
+ for(const k of ['roadlabel','placenames','districts','peaks','title']){
+  if(!map.getLayer(k))continue
+  const label={roadlabel:'#646456',placenames:'#334b4e',districts:'#2e494d',peaks:'#654335',title:g('color')}
+  map.setPaintProperty(k,'text-color',on?'#ffffff':label[k])
+  map.setPaintProperty(k,'text-halo-color',on?'#15242ed9':'#ffffffef')
+ }
+}
+map.on('idle',()=>{
+ if(satEnabled&&!failedTiles&&map.getLayoutProperty('land','visibility')!=='none')map.setLayoutProperty('land','visibility','none')
+})
+if(typeof maplibregl.setMaxParallelImageRequests==='function')maplibregl.setMaxParallelImageRequests(small()?6:9)
+satButton.onclick=()=>setAerial(!satEnabled)
+map.on('error',e=>{
+ if(e.sourceId==='ortho'&&satEnabled){blockedUntil=Date.now()+60000;landsReady=false;hideLands();return}
+ if(satEnabled&&['imagery','ortho'].includes(e.sourceId)&&++failedTiles===1)map.setLayoutProperty('land','visibility','visible')
+ if(satEnabled&&['imagery','ortho'].includes(e.sourceId)&&failedTiles===4)message('部分卫星瓦片尚未加载，缺失区域显示地形图')
+})
+window.addEventListener('offline',()=>{if(satEnabled){setAerial(false);message('网络已断开，已切回地形图')}})
+function tiltMode(){
+ const on=$('tilt').getAttribute('aria-pressed')!=='true'
+ if(!map.getSource('dem'))map.addSource('dem',{type:'raster-dem',tiles:['terrainlocal://{z}/{x}/{y}'],minzoom:bj?7:8,maxzoom:16,tileSize:512,encoding:'terrarium',bounds})
+ if(on&&!map.getTerrain())map.setTerrain({source:'dem',exaggeration:bj?1.28:1.4})
+ $('tilt').setAttribute('aria-pressed',on);$('tilt').textContent=on?'2D':'3D'
+ const zoom=map.getZoom()
+ map.easeTo({pitch:on?55:0,bearing:on?-14:0,zoom:on&&zoom<10?zoom+.6:zoom,duration:600})
+ if(!on)map.once('moveend',()=>{if($('tilt').getAttribute('aria-pressed')==='false')map.setTerrain(null)})
+}
+$('tilt').onclick=tiltMode
+map.on('pitchend',()=>{
+ if(map.getPitch()<2&&$('tilt').getAttribute('aria-pressed')==='true'){
+  $('tilt').setAttribute('aria-pressed','false');$('tilt').textContent='3D'
+  if(map.getTerrain())map.setTerrain(null)
+ }
+})
+
+
+// Keep the global imagery responsive if Hong Kong's aerial service is slow.
+// Probe one in-view tile before enabling it and cap simultaneous photo loads.
+function hideLands(){map.setMaxZoom(18);map.setLayoutProperty('lands','visibility','none');$('landsCredit').hidden=true}
+let landsReady=false,testing=false,blockedUntil=0,queuedRefine
+function refineHK(){
+ clearTimeout(queuedRefine)
+ if(bj||!map.getLayer('lands'))return
+ if(!satEnabled||map.getZoom()<16){hideLands();return}
+ if(Date.now()<blockedUntil||testing)return
+ queuedRefine=setTimeout(async()=>{
+  const {lng,lat}=map.getCenter()
+  if(!inside([lng,lat])||!satEnabled||map.isMoving())return
+  if(!landsReady){
+   testing=true
+   const z=Math.min(20,Math.round(map.getZoom()+1)),n=2**z
+   const x=Math.floor((lng+180)*n/360),y=Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*n/2)
+   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),4200)
+   try{
+    const r=await fetch('https://mapapi.hkmapservice.gov.hk/gs/api/v1.0.0/xyz/imagery/WGS84/'+z+'/'+x+'/'+y+'.png',{signal:ctl.signal,credentials:'omit'})
+    if(!r.ok||!r.headers.get('content-type')?.startsWith('image/'))throw Error('no ortho')
+    const im=await createImageBitmap(await r.blob());landsReady=im.width>=256;im.close()
+   }catch{blockedUntil=Date.now()+60000}finally{testing=false;clearTimeout(timer)}
+  }
+  if(landsReady&&satEnabled&&map.getZoom()>=16){ map.setMaxZoom(19);$('landsCredit').hidden=false;map.setLayoutProperty('lands','visibility','visible') }
+ },300)
+}
+if(!bj)map.on('moveend',refineHK)
+
+for(const key of ['plus','minus'])$(key).onclick=()=>map.easeTo({zoom:map.getZoom()+(key==='plus'?1:-1),duration:280})
+$('collapse').onclick=()=>{$('collapse').textContent=body.classList.toggle('closed')?'›':'‹'}
+$('handle').onclick=()=>body.classList.toggle('expanded')
+let touch
+$('handle').ontouchstart=e=>touch=e.touches[0].clientY
+$('handle').ontouchend=e=>{const dy=e.changedTouches[0].clientY-touch;if(Math.abs(dy)>18)body.classList.toggle('expanded',dy<0)}
+$('layers').onclick=()=>$('options').hidden=!$('options').hidden
+let gps
+$('locate').onclick=()=>navigator.geolocation?.getCurrentPosition(({coords:c})=>{
+ const pos=[c.longitude,c.latitude];if(!inside(pos))return message('当前位置在北京地图范围以外')
+ gps?.remove();gps=new maplibregl.Marker({color:'#1466ce'}).setLngLat(pos).addTo(map)
+ map.easeTo({center:pos,zoom:14})
+},()=>message('无法定位，请检查定位权限'),{enableHighAccuracy:true,timeout:12000})
+function inside([x,y]){return x>=bounds[0]&&x<=bounds[2]&&y>=bounds[1]&&y<=bounds[3]}
+
+// The catalogue ships with point heights. Planning only needs the local
+// Terrarium cells touched by the new leg, never a second whole-city grid.
+const cells=new Map()
+function demAt([x,y]){
+ const u=(180+x)/360*2048,v=(1-Math.asinh(Math.tan(y*Math.PI/180))/Math.PI)*1024
+ return [Math.floor(u)+'-'+Math.floor(v),u%1*512-.5,v%1*512-.5]
+}
+ async function read(key){
+  const im=new Image();im.src='land/11-'+key+'.png';await im.decode()
+  const can=document.createElement('canvas');can.width=can.height=512
+  const ctx=can.getContext('2d');ctx.drawImage(im,0,0)
+  const raw=ctx.getImageData(0,0,512,512).data,ground=new Float32Array(512*512)
+  for(let i=0;i<ground.length;i++)ground[i]=raw[4*i]*256+raw[4*i+1]+raw[4*i+2]/256-32768
+  return ground
+ }
+function readCell(key){
+ if(!cells.has(key)){
+  if(cells.size>=15)cells.delete(cells.keys().next().value)
+  cells.set(key,read(key).catch(()=>{cells.delete(key);throw Error('沿线高程暂未加载，请重试')}))
+ }
+ return cells.get(key)
+}
+async function groundForLeg(line){
+ const refs=line.map(demAt),local=new Map()
+ const pending=[...new Set(refs.map(a=>a[0]))]
+ async function fetchNext(){
+  while(pending.length){
+   const key=pending.pop()
+   local.set(key,await readCell(key))
+  }
+ }
+ await Promise.all(Array.from({length:Math.min(pending.length,4)},fetchNext))
+ return line.map((p,i)=>{
+  const [key,x,y]=refs[i],t=local.get(key),u=Math.max(0,Math.min(510.999,x)),v=Math.max(0,Math.min(510.999,y)),k=Math.floor(v)*512+Math.floor(u),a=u%1,b=v%1
+  return [p[0],p[1],((1-a)*t[k]+a*t[k+1])*(1-b)+((1-a)*t[k+512]+a*t[k+513])*b]
+ })
+}
+
+
+// Keep the terrain mesh and satellite textures at comparable screen scales.
+// Subdivide a local DEM tile in memory. Never stretch a whole z11 terrain
+// texture across a neighbourhood or claim extra ground observations.
+maplibregl.addProtocol('terrainlocal',async({url},controller)=>{
+ const [z,x,y]=url.split('://')[1].split('/').map(Number)
+ if(z<=11){
+  const res=await fetch('land/'+z+'-'+x+'-'+y+'.png',{signal:controller.signal})
+  if(!res.ok)throw Error('高程图块缺失')
+  return {data:await res.arrayBuffer()}
+ }
+ const f=2**(z-11),key=Math.floor(x/f)+'-'+Math.floor(y/f)
+ const t=await readCell(key)
+ controller.signal.throwIfAborted()
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=256
+ const ctx=canvas.getContext('2d'),image=ctx.createImageData(256,256),out=image.data
+ for(let j=0;j<256;j++){
+  const y0=Math.max(0,Math.min(510.999,((y%f)*512+2*j+1)/f-.5)),b=y0%1,row=Math.floor(y0)*512
+  for(let i=0;i<256;i++){
+   const x0=Math.max(0,Math.min(510.999,((x%f)*512+2*i+1)/f-.5)),a=x0%1,k=row+Math.floor(x0)
+   const val=((1-a)*t[k]+a*t[k+1])*(1-b)+((1-a)*t[k+512]+a*t[k+513])*b
+   const v=Math.round((val+32768)*256),idx=(j*256+i)*4
+   out[idx]=v>>16;out[idx+1]=(v>>8)&255;out[idx+2]=v&255;out[idx+3]=255
+  }
+ }
+ ctx.putImageData(image,0,0)
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve))
+ return {data:await blob.arrayBuffer()}
+})
+
+function measure(r){
+ let km=0
+ r.track=r.coords.map((p,i)=>{if(i)km+=d(p,r.coords[i-1]);return [...p.slice(0,2),p[2],km]})
+ Object.assign(r,grades([r.track]),{km})
+ r.mins=km*15+r.up*.10+r.down*.025
+ return r
+}
+function near(r){
+ let west=180,east=-180,south=90,north=-90
+ for(const [x,y] of r.track){west=Math.min(west,x);east=Math.max(east,x);south=Math.min(south,y);north=Math.max(north,y)}
+ const limit=bj?1:.65
+ return photos.filter(p=>p.lng>=west-.012&&p.lng<=east+.012&&p.lat>=south-.01&&p.lat<=north+.01).map(p=>{
+  let gap=Infinity,km=0
+  for(const c of r.track){const n=((c[0]-p.lng)*lonKm)**2+((c[1]-p.lat)*latKm)**2;if(n<gap){gap=n;km=c[3]}}
+  return {p,gap:Math.sqrt(gap),km}
+ }).filter(o=>o.gap<=limit).sort((a,b)=>a.km-b.km)
+}
+function sunset(){
+ const now=new Date(Date.now()+28800000),deg=Math.PI/180
+ const N=Math.floor((now-Date.UTC(now.getUTCFullYear(),0,1))/86400000)+1
+ const g=2*Math.PI/365*(N-1)
+ const e=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g))
+ const de=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g)
+ const phi=(bj?39.9:22.32)*deg
+ const H=Math.acos(Math.cos(90.833*deg)/Math.cos(phi)/Math.cos(de)-Math.tan(phi)*Math.tan(de))/deg
+ return [Math.round(720+480-4*((bj?116.4:114.17)-H)-e),now.getUTCHours()*60+now.getUTCMinutes()]
+}
+function estimate(r){
+ const [s,n]=sunset(),time=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
+ const late=s-n-r.mins<60
+ return '<div class="meta">预计步行 <b>'+fmt(r.mins)+'</b>　今日日落约 <b>'+time(s)+'</b><br>'+(late?'<p class="warning">'+(n>=s?'北京今天的日落时间已过。':'现在出发，预计结束时距日落不足一小时或已日落。')+'</p>':'')+'<small>按北京时间估算，未计休息。山谷可能更早变暗。</small></div>'
+}
+const titles={water:'饮水',toilet:'厕所',shop:'便利店',rail:'轨道交通',bus:'巴士',peak:'山峰'}
+const compact=s=>String(s||'').toLowerCase().replace(/[·\s，、.。-]/g,'').replace(/[徑龍嶼灣獅鳳衛麥島東馬門貢嶺鄉頭圍臺風]/g,c=>'径龙屿湾狮凤卫麦岛东马门贡岭乡头围台风'['徑龍嶼灣獅鳳衛麥島東馬門貢嶺鄉頭圍臺風'.indexOf(c)])
+const featured={h8:53899910,m2:59541986,l2:37703586}
+function sketch(r){
+ const x=r.coords.map(c=>c[0]*lonKm),y=r.coords.map(c=>-c[1]*111)
+ const w=Math.max(...x)-Math.min(...x),h=Math.max(...y)-Math.min(...y),s=60/Math.max(w,h)
+ const a=42-(Math.min(...x)+w/2)*s,b=39-(Math.min(...y)+h/2)*s
+ const pts=x.map((v,i)=>i%3?'':(v*s+a).toFixed(1)+','+(y[i]*s+b).toFixed(1)).join(' ')
+ return '<svg class="sketch" viewBox="0 0 84 78"><polyline fill="none" stroke="'+tone(r)+'" stroke-linejoin="round" stroke-width="2" points="'+pts+'"/></svg>'
+}
+function thumbnail(p){return '<img loading="lazy" decoding="async" class="photo" src="thumb/'+esc(p.id)+'.webp" alt="'+esc(p.name)+'">'}
+function tracks(){
+ set('pending',planning?[]:shown.filter(r=>r!==current&&r.candidate).map(r=>line(r.coords,{id:r.id})))
+ set('trails',planning?[]:shown.filter(r=>r!==current&&!r.candidate).map(r=>line(r.coords,{id:r.id,color:tone(r)})))
+ set('labels',current||planning?[]:shown.map(r=>pt(r.coords[Math.floor(r.coords.length/2)],{n:bj?r.name.split(' · ')[0]:r.name.split(' · ').at(-1),color:tone(r),id:r.id})))
+ map.setPaintProperty('tracks','line-opacity',current ? .22 : .96);map.setPaintProperty('halo','line-opacity',current ? .35 : .98)
+ const pics=current?current.photos.map(a=>a.p):photos
+ set('pics',pics.map(p=>pt([p.lng,p.lat],{id:String(p.id)})))
+}
+const fieldNotes={
+  b1:['https://www.xiaohongshu.com/explore/6b1e7d84000000001300b24f','小红书 · 北线路况反馈'],
+  b5:['https://www.2bulu.com/community/gotohuatinfo.htm?id=75900200','两步路 · 灵光寺实拍'],
+  b3:['https://2bulu.com/community/gotohuatinfo.htm?id=75909056&type=','两步路 · 鬼笑石游记'],
+  b8:['https://www.2bulu.com/community/gotohuatinfo.htm?id=Bd7va0oCAVgMK68um8h2GQ%3D%3D','两步路 · 奥森穿越'],
+  b16:['https://www.xiaohongshu.com/explore/6b05b0e2000000002303f4f8','小红书 · 冬季步道合集'],
+  b28:['https://www.2bulu.com/community/gotohuatinfo.htm?id=hNQ0TI98UMce%2FMyYoZ7C4Q%3D%3D','两步路 · 首钢园实走'],
+  b32:['https://www.xiaohongshu.com/explore/692d5082000000001e009627','小红书 · 雍王府登山口'],
+  b33:['https://www.xiaohongshu.com/explore/6b05b0e2000000002303f4f8','小红书 · 金海湖北山'],
+  b35:['https://www.xiaohongshu.com/explore/6b05b0e2000000002303f4f8','小红书 · 万桑古道周边'],
+  h8:['https://www.2bulu.com/community/gotohuatinfo.htm?id=76067731','两步路 · 鹤咀与龙脊'],
+  m2:['https://www.2bulu.com/community/gotohuatinfo.htm?id=PqG%2BbL%2Bla81fQeRcgsV2Yw%3D%3D','两步路 · 西贡东湾']
+ }
+
+function sources(t){
+ const urls=[t.url,fieldNotes[t.id]?.[0]||'']
+ const tags=[]
+ if(bj&&/^b[0-9]+$/.test(t.id)&&Number(t.id.slice(1))>=13&&Number(t.id.slice(1))<=41)tags.push('本轮新增')
+ if(urls.some(v=>v.includes('2bulu.com/')))tags.push('两步路')
+ if(urls.some(v=>v.includes('xiaohongshu.com/')))tags.push('小红书')
+ return tags
+}
+function render(){
+ const q=$('q').value.trim().split(/\s+/).map(compact),group=$('group').value,len=$('length').value,order=$('order').value
+ shown=trails.filter(r=>(!r.candidate||group||q.some(Boolean)||$('unverified')?.checked)&&q.every(w=>r.words.includes(w))&&(!group||r.group===group||r.sources.includes(group))&&(!len||(len==='short'?r.km<=5:len==='mid'?r.km>5&&r.km<=10:r.km>10)))
+ if(order)shown.sort((a,b)=>order==='id'?a.id.localeCompare(b.id,'en',{numeric:true}):a[order]-b[order])
+ $('count').textContent=shown.length
+ const scenes=photos.filter(p=>q.every(w=>compact(p.name+p.originalTitle).includes(w)||shown.some(r=>r.photos.some(k=>k.p===p)))&&(!group&&!len||shown.some(r=>r.photos.some(k=>k.p===p))))
+ $('list').innerHTML=album?scenes.map(p=>'<button class="card" data-pic="'+p.id+'">'+thumbnail(p)+'<div><h3>'+esc(p.name)+'</h3><p>'+esc(p.author)+'</p><small>'+esc(p.license)+'</small></div></button>').join(''):shown.map(r=>{
+  const pic=r.photos.find(o=>o.p.id===featured[r.id])||r.photos[0]
+  return '<button class="card" data-id="'+r.id+'">'+(pic?thumbnail(pic.p):sketch(r))+'<div><h3>'+esc(bj||r.id[0]==='x'?r.name:r.name.split(' · ').at(-1))+'</h3><p><span class="tag">'+esc(r.group)+(bj||r.id.startsWith('x')?'':' '+Number(r.id.slice(1)))+'</span>　'+esc(r.start)+' → '+esc(r.end)+'</p><div class="metrics"><span>'+icon('route')+r.km.toFixed(1)+' km</span><span>'+icon('up')+Math.round(r.up)+' m</span><span>'+icon('time')+fmt(r.mins)+'</span></div></div></button>'
+ }).join('')
+ if(!$('list').innerHTML)$('list').innerHTML='<p class="muted" style="padding:22px 0">没有匹配的结果，试试其他地名或筛选条件。</p>'
+ $('list').scrollTop=0
+ tracks()
+}
+function picture(id){
+ const p=photos.find(o=>String(o.id)===String(id))
+ if(!p)return
+ const obj=current?.photos.find(a=>a.p===p)
+ modal('<h2>'+esc(p.name)+'</h2><img src="'+esc(p.src)+'" alt="'+esc(p.name)+'"><p>'+link(p.url,p.originalTitle||p.name)+' · '+esc(p.author)+' · '+link(p.licenseUrl,p.license)+'</p><p class="muted">Wikimedia Commons 标注'+esc(p.locationType)+'，位置可能有偏差。请沿正式山径行走。'+(obj?'距轨迹约 '+Math.round(obj.gap*1000)+' 米，最近点里程 '+obj.km.toFixed(1)+' km。':'')+'</p><button class="primary" id="see">在地图上查看</button>')
+ $('see').onclick=()=>{$('modal').close();body.classList.remove('expanded');$('pics').checked=true;map.setLayoutProperty('photos','visibility','visible');map.easeTo({center:[p.lng,p.lat],zoom:15,offset:small()?[0,-innerHeight*.19]:[130,-50]})}
+}
+$('panel').onclick=e=>{
+ const b=e.target.closest('[data-id],[data-pic]')
+ if(b)b.dataset.id?choose(trails.find(r=>r.id===b.dataset.id)):picture(b.dataset.pic)
+}
+for(const key of ['q','group','length','order'])$(key).oninput=()=>{if(trails.length){if(key==='group'&&bj)$('unverified').checked=$('group').value==='待核实步道';render()}}
+$('q').onfocus=()=>{if(small())body.classList.add('expanded')}
+for(const key of ['photosTab','routesTab'])$(key).onclick=()=>{
+ album=key==='photosTab'
+ $('photosTab').setAttribute('aria-pressed',album);$('routesTab').setAttribute('aria-pressed',!album)
+ if(small())body.classList.add('expanded')
+ render()
+}
+function drawLine(r){
+ let paths=[]
+ const c=r&&r.id?tone(r):'#056e57'
+ $('legend').hidden=!r||!$('slopes').checked
+ if(r&&!$('legend').hidden){
+  const a=r.plotted
+  let j=0,seg
+  for(let i=1;i<r.track.length;i++){
+   while(j<a.length-1&&a[j][0]<r.track[i][3])j++
+   const lo=a[Math.max(0,j-3)],hi=a[Math.min(a.length-1,j+3)],s=Math.abs(hi[1]-lo[1])/Math.max(1,1000*(hi[0]-lo[0]))
+   const color=s>=.25?'#be2650':s>=.16?'#ed651c':s>=.08?'#e4a128':'#118369'
+   if(!seg||seg.properties.color!==color){seg=line([r.coords[i-1]],{color});paths.push(seg)}
+   seg.geometry.coordinates.push(r.coords[i])
+  }
+ }else if(r)paths=[line(r.coords,{color:c})]
+ for(const id of ['selected','selectedOutline'])map.setPaintProperty(id,'line-dasharray',r?.candidate?[3,1.5]:null)
+ set('chosen',paths)
+ const pins=r?[r.coords[0],r.coords.at(-1)]:[]
+ set('pins',pins.map((p,i)=>pt(p,{color:i?'#dc4935':'#098365'})))
+}
+function chart(){
+ const r=active
+ if(!r||!r.km)return
+ const W=$('plot').clientWidth,H=$('plot').clientHeight
+ if(!W||!H)return
+ const hi=Math.ceil((r.peak+12)/50)*50,low=Math.max(0,Math.floor((r.low-15)/50)*50)
+ const points=r.plotted.map(([k,h])=>(34+(W-40)*k/r.km).toFixed(1)+','+(H-17-(H-25)*(h-low)/(hi-low)).toFixed(1)).join(' ')
+ let label=''
+ for(let i=0;i<=2;i++){
+  const y=8+(H-25)*i/2
+  label+='<path d="M34 '+y+'H'+(W-6)+'" stroke="var(--border)" stroke-dasharray="3 3"/><text x="0" y="'+(y+3)+'">'+Math.round(hi-(hi-low)*i/2)+'</text>'
+ }
+ $('chart').innerHTML='<g font-size="10" fill="var(--sub)">'+label+'<text x="34" y="'+(H-2)+'">0 km</text><text x="'+(W-6)+'" y="'+(H-2)+'" text-anchor="end">'+r.km.toFixed(2)+' km</text></g><polygon points="34,'+(H-17)+' '+points+' '+(W-6)+','+(H-17)+'" fill="var(--accent)" opacity=".13"/><polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="'+points+'"/>'
+}
+function hideTip(){hoverPin?.remove();$('tip').hidden=true}
+$('plot').onpointerleave=hideTip
+$('plot').onpointermove=$('plot').onpointerdown=e=>{
+ if(!active)return
+ const {left,width}=$('plot').getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-left-34)/(width-40)))
+ const [km,h]=active.plotted[Math.round(f*(active.plotted.length-1))]
+ let a=0,b=active.track.length-1
+ while(b-a>1){const mid=(b+a)>>1;if(active.track[mid][3]<km)a=mid;else b=mid}
+ const u=active.track[a],v=active.track[b],t=(km-u[3])/(v[3]-u[3]||1)
+ hoverPin??=new maplibregl.Marker({element:Object.assign(document.createElement('div'),{className:'pin'})})
+ hoverPin.setLngLat([0,1].map(i=>u[i]+t*(v[i]-u[i]))).addTo(map)
+ $('tip').hidden=false;$('tip').textContent=km.toFixed(2)+' km · '+Math.round(h)+' m';$('tip').style.left=Math.min(width-112,f*(width-40))+'px'
+}
+new ResizeObserver(chart).observe($('plot'))
+function profile(r){
+ active=r;hideTip();drawLine(r)
+ $('profile').hidden=!r
+ if(!r)return
+ $('stats').innerHTML=[['距离',r.km.toFixed(2)+' km'],['爬升',Math.round(r.up)+' m'],['下降',Math.round(r.down)+' m'],['最高',Math.round(r.peak)+' m']].map(([k,v])=>'<span>'+k+'<strong>'+v+'</strong></span>').join('')
+ chart()
+}
+
+let legs=[],busy=false,worker,seq=0,generation=0
+const jobs=new Map()
+function request(payload){
+ if(!worker){
+  worker=new Worker('route-worker.js')
+  worker.onmessage=({data:r})=>{
+   if(r.region){if(planning&&busy)$('hint').textContent=r.count?'正在连接相邻步道 · 已加载 '+r.count+' 个分区':'正在加载选点附近的步道…';return}
+   const j=jobs.get(r.id);if(!j)return;jobs.delete(r.id);r.error?j.reject(Error(r.error)):j.resolve(r)}
+  worker.onerror=()=>{for(const j of jobs.values())j.reject(Error('无法加载步行路网'));jobs.clear();worker.terminate();worker=null}
+ }
+ return new Promise((resolve,reject)=>{const id=++seq;jobs.set(id,{resolve,reject});worker.postMessage({id,...payload})})
+}
+function exportGPX(r){
+ const xml='<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Rick的户外地图" xmlns="http://www.topografix.com/GPX/1/1"><metadata><desc>© OpenStreetMap contributors, ODbL · 估算高程</desc></metadata><trk><name>'+(r.candidate?'待核实 · ':'')+esc(r.name)+'</name><trkseg>'+r.track.map(([x,y,z])=>'<trkpt lon="'+x.toFixed(7)+'" lat="'+y.toFixed(7)+'"><ele>'+z.toFixed(1)+'</ele></trkpt>').join('')+'</trkseg></trk></gpx>'
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'application/gpx+xml'}));a.download=(r.candidate?'待核实-':'')+r.name+'.gpx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6000)
+}
+function view(r,plan=false){
+ generation++;busy=false;planning=plan;current=r
+ body.classList.remove('expanded','closed');$('collapse').textContent='‹'
+ body.classList.toggle('viewing',!!r||plan)
+ $('browse').hidden=!!r||plan;$('detail').hidden=!r;$('planner').hidden=!plan
+ $('plan').innerHTML=plan?'退出规划':icon('route')+'规划徒步'
+ $('options').hidden=true;tracks();profile(r)
+ history.replaceState(null,'',location.pathname+(r?'?trail='+r.id:''))
+}
+function choose(r){
+ if(!r)return
+ view(r)
+ $('detail').innerHTML='<button id="back">‹ 返回全部路线</button><h2>'+(r.candidate?'待核实 · ':'')+esc(r.name)+'</h2><span class="muted">'+esc(r.start)+' → '+esc(r.end)+'</span>'+
+ (r.photos.length?'<div class="scenes">'+r.photos.map(({p})=>'<button data-pic="'+p.id+'">'+thumbnail(p)+'</button>').join('')+'</div>':'')+
+ (r.candidate?'<p class="warning">'+esc(r.warning)+'</p>':'')+'<p>'+esc(r.summary)+'</p>'+estimate(r)+
+ '<div class="row"><button id="export">导出 GPX</button><button id="grade" aria-pressed="'+$('slopes').checked+'">坡度着色</button><button id="fromEnd">终点接驳</button></div>'+
+ (r.warning&&!r.candidate?'<p class="warning">'+esc(r.warning)+'</p>':'')+
+ '<p>'+link(r.url,r.url.includes('2bulu.com/')?'两步路参考':r.url.includes('xiaohongshu.com/')?'小红书笔记':'路线资料')+(r.osm?'　'+link(r.osm,'轨迹来源'):'')+'</p><small>轨迹按开放路网整理，距离和爬升为估算。出发前请查阅'+link('https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202611/t20261103_4930070.html','防火提示')+'。</small>'
+ $('detail').scrollTop=0
+ const links=document.createElement('p')
+ const query=bj?r.name.split(' · ')[0]:r.id[0]==='x'?r.name.split(' · ')[0]:r.name.split(' · ').at(-1)
+ const keyword=encodeURIComponent(query)
+ links.innerHTML=link('https://www.2bulu.com/track/search-'+keyword+'.htm','两步路查轨迹')+'　'+link('https://www.xiaohongshu.com/search_result?keyword='+encodeURIComponent((bj?'北京 ':'北京 ')+query+' 徒步'),'小红书看实拍')
+ if(fieldNotes[r.id])links.innerHTML=link(...fieldNotes[r.id])+'<br><small>沿途参考，行程与本站线路可能不同。</small><br>'+links.innerHTML
+ $('detail').append(links)
+ $('back').onclick=()=>{view(null);fit(extent)}
+ $('grade').onclick=()=>$('slopes').click()
+ $('export').onclick=()=>exportGPX(r)
+ $('fromEnd').onclick=async()=>{start();await addPoint(r.coords.at(-1));if(planning&&legs.length)await addPoint(null,true)}
+ fit(r.coords)
+}
+function planState(){
+ const coords=legs.flatMap((a,i)=>i?a.line.slice(1):a.line)
+ const r=coords.length>1?measure({name:'北京徒步规划',coords}):null
+ profile(r)
+ set('pins',legs.map((v,i)=>pt(v.line.at(-1),{color:i===0?'#138369':i===legs.length-1?'#dd5538':'#1578bf'})))
+ $('saveLine').disabled=$('lineFit').disabled=!r
+ $('undo').disabled=$('exit').disabled=$('reset').disabled=!legs.length
+ $('planInfo').innerHTML=(r?estimate(r):'')+(legs.some(l=>l.warning)?'<p class="warning">'+esc([...new Set(legs.map(l=>l.warning).filter(Boolean))].join(' '))+'</p>':'')
+ const last=legs.at(-1)
+ $('hint').textContent=last?.stop?'接驳至 '+last.stop.name+'，步行约 '+last.km.toFixed(2)+' km。':last?'已吸附步道。继续点选途经点或查找车站。':'点击地图选择起点，沿步行路网自动连接。'
+}
+async function addPoint(p,exit=false){
+ if(busy)return message('正在计算上一段，请稍候')
+ if(p&&!inside(p))return message('请选择北京境内的步道')
+ busy=true;const token=generation
+ $('hint').textContent='正在匹配步行路网…'
+ const a=legs.at(-1)?.line.at(-1)
+ try{
+  const leg=await request({a:a||p,b:a?p:null,kind:exit?'exit':a?'route':'snap'})
+  if(token!==generation)return
+  if(a&&d(a,leg.line[0])>.0015)throw Error('接驳起点未重合，请重新选择路口')
+  if(exit&&leg.line.length<2)throw Error('此处已接近车站')
+  leg.line=await groundForLeg(leg.line)
+  if(token!==generation)return
+  legs.push(leg);planState()
+  if(exit)fit(active?.coords||leg.line)
+ }catch(e){if(token===generation){$('hint').textContent=e.message;message(e.message)}}
+ finally{if(token===generation)busy=false}
+}
+function start(){
+ view(null,true);legs=[];planState()
+ request({kind:'warm'}).then(()=>{if(planning&&!busy&&!legs.length)$('hint').textContent='点击地图选择起点，沿步行路网自动连接。'}).catch(e=>{if(planning&&!busy)$('hint').textContent=e.message})
+}
+function finish(){
+ if(legs.length>1&&!confirm('退出会清空本次规划。确定退出吗？'))return
+ view(null);legs=[]
+}
+$('plan').onclick=()=>planning?finish():start()
+$('finish').onclick=finish
+$('undo').onclick=()=>{generation++;busy=false;legs.pop();planState()}
+$('reset').onclick=()=>{generation++;busy=false;legs=[];planState()}
+$('lineFit').onclick=()=>fit(active.coords)
+$('saveLine').onclick=()=>exportGPX(active)
+$('exit').onclick=()=>addPoint(null,true)
+const settings={pics:'photos',summits:'peaks',supply:'services',stops:'transit'}
+for(const k in settings)$(k).onchange=()=>map.setLayoutProperty(settings[k],'visibility',$(k).checked?'visible':'none')
+$('slopes').onchange=()=>{drawLine(active);$('grade')?.setAttribute('aria-pressed',$('slopes').checked);if(!active)message('打开路线或完成规划后查看坡度')}
+$('about').onclick=$('info').onclick=()=>modal('<h2>北京徒步 · 数据与使用说明</h2><p>分段轨迹取自开放路网，北京路线按开放路网重建，非实测轨迹。请遵守防火封山、景区预约和现场管理要求。路况、门禁、渡溪及天气可能变化，规划结果不用于紧急救援。出发前请查看'+link('https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202611/t20261103_4930070.html','森林防火提示')+'。</p><p>轨迹与路网 © '+link('https://www.openstreetmap.org/copyright','OpenStreetMap contributors · ODbL')+'，'+link('https://download.geofabrik.de/asia/china/beijing.html','Geofabrik')+'。坡度及高度采用 '+link('https://github.com/tilezen/joerd','AWS Terrain · SRTM')+' 约 30 米格网平滑估算。步行时间按每公里 15 分钟、每爬升 100 米加 10 分钟、下降 100 米加 2.5 分钟估算，未计停留。日落采用太阳位置近似计算。</p><p>地表分类来自 OpenStreetMap。地图引擎 '+link('LICENSE.txt','MapLibre GL JS')+'。</p><p>照片来自 Wikimedia Commons，点开可查看作者和许可。拍摄位置可能偏离山径，切勿为拍照离开正式步道。</p>')
+function bindMap(){
+ map.on('click',e=>{
+  $('options').hidden=true
+  if(planning)return addPoint(e.lngLat.toArray())
+  const hit=map.queryRenderedFeatures(e.point,{layers:['photos','services','transit','peaks','title']})[0]
+  if(hit){
+   const props=hit.properties
+   if(hit.layer.id==='photos')return picture(props.id)
+   if(hit.layer.id==='title')return choose(trails.find(r=>r.id===props.id))
+   const o=props
+   if(o)new maplibregl.Popup({offset:12}).setLngLat(hit.geometry.coordinates).setText(titles[o.type]+' · '+o.name+(o.ele?' '+o.ele+' m':'')).addTo(map)
+   return
+  }
+  const {x,y}=e.point
+  const near=map.queryRenderedFeatures([[x-6,y-6],[x+6,y+6]],{layers:['tracks','possible']})[0]
+  if(near)choose(trails.find(r=>r.id===near.properties.id))
+ })
+ map.on('moveend',()=>{
+  const {lng,lat}=map.getCenter()
+  if(bj){if(!inside([lng,lat]))map.jumpTo({center:[Math.max(bounds[0],Math.min(bounds[2],lng)),Math.max(bounds[1],Math.min(bounds[3],lat))]});return}
+  if(lng<113.76||lng>114.53||lat<(small()?22.02:22.10)||lat>22.60)map.jumpTo({center:[Math.max(113.80,Math.min(114.50,lng)),Math.max(22.14,Math.min(22.56,lat))]})
+ })
+}
+async function boot(){
+ fit(extent,false)
+ const [r,p]=await Promise.all([get('catalog.json'),get('photos.json'),ready])
+ photos=p;trails=r;baseLayers()
+ for(const t of trails){
+  let x=0,y=0,z=0;t.coords=[]
+  for(let i=0;i<t.trace.length;i+=3)t.coords.push([(x+=t.trace[i])/1e6,(y+=t.trace[i+1])/1e6,(z+=t.trace[i+2])/10])
+  delete t.trace
+  measure(t);t.photos=near(t)
+  t.sources=sources(t)
+  t.words=compact([t.name,t.group,...t.sources,t.id,t.candidate?'路网线索 虚线':t.group+Number(t.id.slice(1)),t.area,t.aliases,t.start,t.end,t.summary,...t.photos.map(o=>o.p.name)].join(' '))
+ }
+ if(bj)for(const tag of ['本轮新增','两步路','小红书']){
+  const count=trails.filter(r=>r.sources.includes(tag)).length
+  if(count)$('group').add(new Option(tag,tag))
+ }
+ for(const group of new Set(trails.map(t=>t.group)))$('group').add(new Option(group,group))
+ for(const key of ['plan','layers','tilt','satellite','home','photosTab','routesTab'])$(key).disabled=false
+ render();bindMap()
+ const shared=trails.find(r=>r.id===new URLSearchParams(location.search).get('trail'))
+ if(shared)choose(shared)
+ if(bj){
+  const el=$('unverified')
+  el.onchange=()=>{if(!el.checked&&current?.candidate)view(null);if(!el.checked&&$('group').value==='待核实步道')$('group').value='';render()}
+  $('candidateCount').textContent=trails.filter(t=>t.candidate).length
+ }
+
+}
+boot().catch(e=>{console.error(e);$('list').innerHTML='<button onclick="location.reload()">地图数据未加载，点击重试</button>'})
+
+let caching=false
+$('offline').onclick=async()=>{
+ if(caching)return message('正在保存离线包，请勿关闭网页')
+ if(!('serviceWorker' in navigator&&'caches' in window&&'DecompressionStream' in window))return message('当前浏览器不支持离线地图，请使用较新版浏览器')
+ const meta=await caches.open('rick-hike-meta'),url=absolute('saved-version')
+ const stored=await meta.match(url),local=stored?await stored.json():null
+ modal('<h2>北京离线地图</h2><p id="packState">'+(local?'已保存本机离线包。':'正在检查下载大小…')+'</p><p>包含地形、步道、实景照片、海拔及步行路网。离线时请打开此分区的网址，在线卫星图、外部公告和实时班次不在包内。浏览器可能自动清理存储，出发前请用飞行模式检查。</p><div id="actions"></div>')
+ const status=$('packState'),actions=$('actions')
+ const refresh=()=>navigator.serviceWorker.controller?.postMessage('refresh')
+ if(local){
+  const btn=document.createElement('button');btn.textContent='移除本机离线包'
+  btn.onclick=async()=>{await meta.delete(url);refresh();await caches.delete(local.key);$('modal').close();message('离线包已移除')}
+  actions.append(btn)
+ }
+ let info
+ try{info=await (await fetch('pack.json',{cache:'no-store'})).json()}catch{status.textContent=local?'已保存离线包。当前无法检查更新。':'无法联网下载，请稍后重试。';return}
+ if(info.key===local?.key){status.textContent='本机已保存当前版本。离线访问请收藏北京徒步网址。';return}
+ const btn=document.createElement('button')
+ status.textContent='下载约 '+(info.bytes/1e6).toFixed(1)+' MB，建议连接无线网络。'
+ btn.textContent=local?'更新离线包':'下载北京全区'
+ btn.className='primary';btn.id='download';actions.prepend(btn)
+ btn.onclick=async()=>{
+  if(caching)return
+  caching=true;actions.hidden=true;status.textContent='正在下载，请保持页面打开…'
+  try{
+   await navigator.serviceWorker.register('sw.js',{scope:'./'});await navigator.serviceWorker.ready
+   const res=await fetch('pack.bin?v='+info.key,{cache:'no-store'})
+   if(!res.ok)throw Error('包下载失败')
+   const pack=new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+   const start=new DataView(pack.buffer).getUint32(0,true)+4,files=JSON.parse(new TextDecoder().decode(pack.slice(4,start)))
+   if(files.at(-1)[2]+start!==pack.length)throw Error('资源不完整')
+   const cache=await caches.open(info.key)
+   for(let i=0;i<files.length;i+=10){
+    status.textContent='正在保存地图 '+Math.round(i/files.length*100)+'%'
+    await Promise.all(files.slice(i,i+10).map(([name,a,b,type])=>cache.put(absolute(name),new Response(pack.slice(start+a,start+b),{headers:{'Content-Type':type}}))))
+   }
+   await meta.put(url,new Response(JSON.stringify(info)));refresh()
+   if(local)await caches.delete(local.key)
+   status.textContent='保存完成，可在离线状态重新打开北京徒步分区。'
+   message('北京离线包已保存')
+  }catch(e){await caches.delete(info.key);status.textContent='保存失败，请检查网络和可用存储后重试。';actions.hidden=false}
+  finally{caching=false}
+ }
+}
+
+
+
+
+</script></body></html>

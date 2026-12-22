@@ -1,0 +1,19 @@
+# Development state and private exports
+.env*
+*.log
+*.gpx
+*.tcx
+*.fit
+*.kml
+*.kmz
+*.sqlite*
+__pycache__/
+_work/
+.netlify/
+# Retired network versions and offline development assets
+/site/net2/
+/site/net3/
+/site/net4/
+/site/net5/
+/site/motion/
+
