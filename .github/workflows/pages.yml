@@ -20,6 +20,8 @@ jobs:
           persist-credentials: false
       - id: pages
         uses: actions/configure-pages@v5
+      - name: Encode regional vector tiles
+        run: python3 pack_map.py site
       - name: Set public URLs and validate static pages
         env:
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
@@ -31,4 +33,3 @@ jobs:
           path: site
       - id: publish
         uses: actions/deploy-pages@v4
-
