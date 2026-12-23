@@ -92,6 +92,29 @@ nav a{gap:4px;white-space:nowrap}
 @media(max-width:370px){#tools button{min-width:35px}#tools .primary{padding:0 8px}}
 
 #imageryCredit{pointer-events:auto;text-align:right}#imageryCredit img{vertical-align:middle}#imageryCredit a{color:white} @media(max-width:780px){.viewing #credits{top:97px}}
+
+#regions.citySport{--bar:#eff2f6;--tile:#fff;--fg:#1c2a3d;--secondary:#58667b;--line:#10233618;--active:#1764d9;position:relative;border:0;min-height:0;display:flex;align-items:stretch;gap:10px;margin:2px 16px 13px;padding:0;background:none;overflow:visible;z-index:5;font-size:14px;color:var(--fg);height:40px;flex:none;box-sizing:border-box}
+#regions.citySport:has(#walk){--active:#007762}
+#regions.citySport :is(button,a){box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:1.2;font-weight:600;margin:0;text-decoration:none;color:var(--secondary);cursor:pointer;background:none;padding:0;border:0;box-shadow:none;white-space:nowrap;border-radius:9px;transition:background-color .16s,color .16s}
+#regions.citySport svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#regions.citySport #cityMenu{width:33%;color:var(--fg);border:1px solid var(--line);border-radius:12px;background:var(--tile);gap:5px}
+#regions.citySport #cityMenu svg:last-child{width:14px;color:var(--secondary);transition:transform .16s}
+#regions.citySport #cityMenu[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#regions.citySport .sports{display:flex;flex:1;gap:3px;padding:3px;background:var(--bar);border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}
+#regions.citySport .sports a{flex:1}
+#regions.citySport .sports a[aria-current]{background:var(--tile);color:var(--active);box-shadow:0 1px 4px #0816251f}
+#regions.citySport #cities{position:absolute;left:0;top:calc(100% + 6px);min-width:182px;padding:5px;background:var(--tile);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 22px #08142130;pointer-events:auto}
+#regions.citySport #cities[hidden]{display:none!important}
+#regions.citySport #cities a{justify-content:start;gap:9px;padding:0 10px;height:41px;color:var(--fg)}
+#regions.citySport #cities small{color:var(--secondary);font-size:11px;font-weight:500}
+#regions.citySport #cities a[aria-current]::after{content:'✓';margin-left:auto;color:var(--active)}
+#regions.citySport #cities a:is(:hover,[aria-current]),#regions.citySport #cityMenu:hover{background:var(--bar)}
+#regions.citySport :is(a,button):focus-visible{outline:2px solid var(--active);outline-offset:1px}
+@media(prefers-color-scheme:dark){#regions.citySport{--bar:#10161f;--tile:#28313f;--fg:#f2f6fc;--secondary:#afbdcc;--line:#ffffff17;--active:#7ebaff}#regions.citySport:has(#walk){--active:#57dfbd}}
+@media(max-width:760px){#regions.citySport{margin:0 13px 9px;height:37px;gap:7px}}
+@media(max-width:350px){#regions.citySport :is(button,a){font-size:12px;gap:3px}}
+
+
 </style>
 <link rel="preload" as="script" href="maplibre-gl.js" fetchpriority="high"><link rel="preload" href="catalog.json" as="fetch" crossorigin="anonymous"><link rel="preload" href="photos.json" as="fetch" crossorigin="anonymous">
 </head><body>
@@ -105,7 +128,7 @@ nav a{gap:4px;white-space:nowrap}
 <button id="offline" title="离线地图" aria-label="离线地图"><i data-icon="download"></i></button>
 </div>
 <div id="options" hidden class="box">
-<strong>地图显示</strong>
+<strong>地图显示</strong><label><input id="contours" type="checkbox" checked>等高线 · 放大显示</label>
 <label><input id="pics" type="checkbox" checked>实景照片</label>
 <label><input id="summits" type="checkbox" checked>山峰与海拔</label>
 <label><input id="supply" type="checkbox" checked>补给与厕所</label>
@@ -118,7 +141,14 @@ nav a{gap:4px;white-space:nowrap}
 <aside id="panel" class="box">
 <button id="handle" aria-label="展开或折叠面板"></button>
 <header><svg width="31" height="28" viewBox="0 0 48 40"><path d="M2 33 20 4l8 13 5-8 14 24H34l-7-11L20 33Z" fill="var(--accent)"/><path d="m10 33 10-16 4 6-6 10" fill="white"/><path d="M25 33l4-6 4 6" fill="#50c7a9"/></svg><h1>Rick的户外地图</h1><button id="info" aria-label="说明与数据来源"><i data-icon="info"></i></button></header>
-<nav><a href="../"><i data-icon="bike"></i>北京骑行</a><a href="../hike/"><i data-icon="hike"></i>北京徒步</a><a href="../hk/" aria-current="page"><i data-icon="hike"></i>香港徒步</a></nav>
+<nav id="regions" class="citySport" aria-label="地区和运动">
+ <button id="cityMenu" type="button" aria-expanded="false" aria-controls="cities" aria-label="选择地区，当前香港"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>香港<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+ <div id="cities" hidden>
+ <a href="../?sport=hike" >北京<small>骑行 · 徒步</small></a>
+ <a href="./" aria-current="true">香港<small>徒步</small></a>
+ </div>
+ <div class="sports"><a id="walk" href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0 M8 21l3-8 1-6 4 4h3M11 13l4 3v5M8 8l-2 5M19 9v12"/></svg><span>徒步</span></a></div>
+ </nav>
 <section id="browse">
 <div id="filters"><label id="search"><i data-icon="search"></i><input id="q" type="search" placeholder="搜索山径、山峰、地名" aria-label="搜索山径、山峰、地名"></label>
 <div class="row"><select id="group" aria-label="远足径"><option value="">全部山径</option></select><select id="length" aria-label="距离"><option value="">全部距离</option><option value="short">5 km 以内</option><option value="mid">5–10 km</option><option value="far">超过 10 km</option></select>
@@ -225,7 +255,29 @@ function elevationBounds(low,peak){
  return [bottom,top,Math.round((top-bottom)/step)]
 }
 
-;'use strict'
+;function setupCities(scope){
+ const nav=scope.getElementById('regions'),btn=nav.querySelector('#cityMenu'),menu=nav.querySelector('#cities')
+ const links=Array.from(menu.querySelectorAll('a'))
+ function toggle(open){
+  menu.hidden=!open
+  btn.setAttribute('aria-expanded',String(open))
+ }
+ btn.onclick=()=>toggle(menu.hidden)
+ nav.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!menu.hidden){e.preventDefault();e.stopPropagation();toggle(false);btn.focus()}
+  if(['ArrowDown','ArrowUp'].includes(e.key)){
+   e.preventDefault();toggle(true)
+   const current=links.indexOf(e.target)
+   links[current<0?(e.key==='ArrowDown'?0:1):1-current].focus()
+  }
+ })
+ menu.querySelector('[aria-current]').onclick=e=>{e.preventDefault();toggle(false);btn.focus()}
+ document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.composedPath().includes(nav))toggle(false)},true)
+ nav.addEventListener('focusout',e=>{if(!nav.contains(e.relatedTarget))toggle(false)})
+}
+
+setupCities(document)
+'use strict'
 const bj=/\/hike\/(?:index\.html)?$/.test(location.pathname),lonKm=bj?85:102.98,latKm=bj?111.1:111.05
 const $=s=>document.getElementById(s),body=document.body,small=()=>innerWidth<=780
 const icons={info:'M12 11v5m0-9v.1 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6',hike:'M14 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0 M8 21l3-8 1-6 4 4h3M11 13l4 3v5M8 8l-2 5M19 9v12',bike:'M9 16a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M23 16a4 4 0 1 1-8 0 4 4 0 1 1 8 0M5 16l4-8 4 8H5l4-8h7m-2-3h2l3 11M7 6h3',route:'M7 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0H18a3 3 0 1 0 0-6H6a3 3 0 1 1 0-6h11m5 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',layers:'m2 7 10-5 10 5-10 5z M2 12l10 5 10-5M2 17l10 5 10-5',download:'M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6',locate:'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 2v4M2 12h4M18 12h4M12 18v4m2-10a2 2 0 1 1-4 0 2 2 0 1 1 4 0',focus:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M8 12h8M12 8v8',up:'m2 19 6-10 3 5 5-10 6 15z',time:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2'}
@@ -245,7 +297,7 @@ const fmt=t=>Math.floor(Math.ceil(t)/60)+'时'+String(Math.ceil(t)%60).padStart(
 const bounds=bj?[115.38,39.4,117.57,41.085]:[113.79,22.13,114.51,22.57],extent=bj?[[115.52,39.58],[117.4,41.03]]:[[113.833,22.184],[114.43,22.545]]
 const absolute=s=>new URL('.',location.href).href+s
 const src=(type,path,minzoom,maxzoom,extra={})=>({type,tiles:[absolute(path)],minzoom,maxzoom,bounds,...extra})
-const map=new maplibregl.Map({container:'map',attributionControl:false,center:bj?[116.42,40.23]:[114.16,22.36],zoom:bj?7:9,pixelRatio:Math.min(devicePixelRatio,2),maxTileCacheSize:small()?84:170,cancelPendingTileRequestsWhileZooming:true,fadeDuration:150,maxZoom:18,minZoom:bj?6.55:8.6,maxPitch:65,renderWorldCopies:false,style:{version:8,sources:{
+const map=new maplibregl.Map({container:'map',attributionControl:false,center:bj?[116.42,40.23]:[114.16,22.36],zoom:bj?7:9,pixelRatio:Math.min(devicePixelRatio,2),maxTileCacheZoomLevels:4,maxTileCacheSize:small()?84:170,cancelPendingTileRequestsWhileZooming:true,fadeDuration:145,maxZoom:18,minZoom:bj?6.55:8.6,maxPitch:65,renderWorldCopies:false,style:{version:8,sources:{
  beyond:src('raster','land/{z}-{x}-{y}.webp',bj?7:8,bj?9:11,{tileSize:512,bounds:bj?[114.85,39.02,118.12,41.55]:[113.47,22.01,114.77,22.79]}),
  base:src('raster','land/{z}-{x}-{y}.webp',bj?10:12,bj?11:13,{tileSize:512}),
  markers:src('vector','poi/{z}-{x}-{y}.pbf',bj?10:11,bj?10:11),
@@ -267,13 +319,44 @@ for(const key of ['plan','layers','tilt','satellite','home','photosTab','routesT
 const ready=new Promise(resolve=>map.once('style.load',resolve))
 let trails=[],photos=[],poi=[],shown=[],current=null,planning=false,album=false,active=null,hoverPin
 const relation=r=>r.id[0],tone=r=>r.candidate?'#a3551c':C[relation(r)]||'#116e65'
+// Road casings, land-cover edges and detailed contours stay vector-sharp at all pitches.
+function mountainDetail(){
+ if(bj)return
+ const source='fine',tile={'source-layer':'detail'}
+ const kind=g('k')
+ map.addSource(source,src('vector','detail/{z}-{x}-{y}.pbf',13,13))
+ function fill(id,k,color,z,opacity){
+  layer(id,'fill',source,{'fill-color':color,'fill-opacity':opacity},{},z,{...tile,filter:['==',kind,k]})
+ }
+ fill('garden',3,'#b6dca2',13, .84)
+ fill('water',2,'#82c5e9',13, .98)
+ fill('blocks',1,'#d6d3ca',14,scale(14,0,15,.88,17,1))
+ const outline=(id,filter,color,width,opacity,min)=>layer(id,'line',source,{'line-color':color,'line-width':width,'line-opacity':opacity},{'line-join':'round'},min,{...tile,filter})
+ outline('blockEdge',['==',kind,1],'#acaea6',scale(15,.5,18,1.15),.9,15)
+ const major=['all',['>=',kind,100],['==',['%',kind,100],0]]
+ outline('interval',['all',['>=',kind,20],['!=',['%',kind,100],0]],'#7a623e',scale(13,.5,17,1),.29,13.7)
+ outline('contour',major,'#795432',scale(13,.65,17,1.35),.54,13)
+ layer('meters','symbol',source,{'text-color':'#704c27','text-halo-width':1.2,'text-halo-color':'#fff9e7'},{'text-field':['concat',['to-string',kind],' m'],'symbol-placement':'line','symbol-spacing':320,'text-font':['Arial'],'text-size':11},13.5,{...tile,filter:major})
+ outline('train',['==',kind,4],'#817e8a',scale(13,.7,17,2.2),.86,13)
+ outline('access',['==',kind,5],'#fffefa',scale(14,1,17,4.5),1,14)
+ $('contours').onchange=updateDetail
+}
+function updateDetail(){
+ if(bj||!map.getLayer('blocks'))return
+ for(const id of ['blocks','garden','water','blockEdge','train','access'])map.setLayoutProperty(id,'visibility',satEnabled?'none':'visible')
+ for(const id of ['contour','interval','meters'])map.setLayoutProperty(id,'visibility',$('contours').checked?'visible':'none')
+ map.setPaintProperty('contour','line-color',satEnabled?'#ffffcd':'#795432')
+ map.setPaintProperty('interval','line-color',satEnabled?'#fff4b3':'#7a623e')
+}
+
 function baseLayers(){
+ if(!bj)mountainDetail()
  const road={'source-layer':'r'},solid={'line-cap':'round','line-join':'round'}
  const major={...road,filter:['<=',g('t'),3]}
- layer('edge','line','ways',{'line-color':'#b0b4a6','line-opacity':.65,'line-width':scale(9,.6,13,2.4,17,8)},solid,bj?7:9,major)
- layer('road','line','ways',{'line-color':['case',['==',g('t'),1],'#fff2c4','#fffdf7'],'line-width':scale(9,.36,13,1.8,17,6.5)},solid,bj?7:9,major)
- layer('paths','line','ways',{'line-color':['case',['==',g('t'),6],'#a4502c','#5c6646'],'line-opacity':.78,'line-width':scale(12,.6,15,1.5,17,2.5),'line-dasharray':[3,1.8]},{},12,{...road,filter:['>=',g('t'),4]})
- text('roadlabel','ways',14,'#646456',11,{'symbol-placement':'line','text-padding':2},{...road,filter:['has','n']})
+ layer('edge','line','ways',{'line-color':'#b0b4a6','line-opacity':.65,'line-width':scale(9,.7,13,2.9,17,8)},solid,bj?7:9,major)
+ layer('road','line','ways',{'line-color':['case',['==',g('t'),1],'#fff2c4','#fffdf7'],'line-width':scale(9,.45,13,1.8,17,6.1)},solid,bj?7:9,major)
+ layer('paths','line','ways',{'line-color':['case',['==',g('t'),6],'#a4502c','#5c6646'],'line-opacity':.78,'line-width':scale(12,.85,15,1.8,17,2.6),'line-dasharray':[3,1.8]},{},12,{...road,filter:['>=',g('t'),4]})
+ text('roadlabel','ways',14,'#374040',12,{'symbol-placement':'line','text-padding':2},{...road,filter:['has','n']})
  const towns=bj?[['北京',116.4,39.91],['海淀',116.30,39.98],['房山',116.14,39.75],['门头沟',116.10,39.94],['怀柔',116.63,40.32],['昌平',116.23,40.22],['密云',116.844,40.38],['平谷',117.12,40.14],['顺义',116.65,40.13],['延庆',115.98,40.46],['大兴',116.34,39.73],['通州',116.66,39.90]]:[['大屿山',113.95,22.249],['香港岛',114.19,22.262],['西贡',114.272,22.381],['九龙',114.175,22.322],['新界',114.104,22.453],['沙田',114.19,22.38],['屯门',113.976,22.393],['大埔',114.166,22.453],['元朗',114.03,22.44],['南丫岛',114.128,22.202],['东涌',113.94,22.29],['粉岭',114.14,22.498],['塔门',114.36,22.47],['赤柱',114.212,22.22],['清水湾',114.29,22.30]]
  geo('towns',towns.map(([n,x,y])=>pt([x,y],{n})))
 
@@ -284,6 +367,8 @@ function baseLayers(){
   layer(id,'line','trails',{'line-width':scale(9,w*.7,13,w,16,w+1),'line-color':c,'line-opacity':.95},solid)
  layer('selectedOutline','line','chosen',{'line-color':'white','line-width':7.5},solid)
  layer('selected','line','chosen',{'line-color':g('color'),'line-width':4.6},solid)
+ // Keep draped geometry together to reuse one terrain texture pass.
+ if(!bj){map.moveLayer('roadlabel');map.moveLayer('meters')}
  text('placenames','places',12,'#334b4e',12)
  text('districts','towns',bj?6:8,'#2e494d',scale(9,13,12,16),{},{maxzoom:13.2})
  text('peaks','summits',11.4,'#654335',12,{'symbol-sort-key':g('rank'),'text-padding':11})
@@ -314,7 +399,7 @@ function setAerial(on){
   const world='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false'
   const ortho='https://mapapi.hkmapservice.gov.hk/gs/api/v1.0.0/xyz/imagery/WGS84/{z}/{x}/{y}.png'
   // Cover the moving view with a few coarser images before detail arrives.
-  map.addSource('preview',{type:'raster',tiles:[world],tileSize:1024,minzoom:3,maxzoom:16})
+  map.addSource('preview',{type:'raster',tiles:[world],tileSize:1024,minzoom:3,maxzoom:14})
   map.addLayer({id:'quick',type:'raster',source:'preview',paint:{'raster-fade-duration':90}},'edge')
   map.addSource('imagery',{type:'raster',tiles:[world],tileSize:256,minzoom:3,maxzoom:19})
   map.addLayer({id:'aerial',type:'raster',source:'imagery',paint:{'raster-fade-duration':145,'raster-saturation':.05,'raster-contrast':.03}},'edge')
@@ -326,7 +411,7 @@ function setAerial(on){
  }
  satEnabled=on;failedTiles=0
  for(const layer of ['quick','aerial'])if(map.getLayer(layer))map.setLayoutProperty(layer,'visibility',on?'visible':'none')
- if(!bj)refineHK()
+ if(!bj){refineHK();updateDetail()}
  satButton.setAttribute('aria-pressed',on);satCredits.hidden=!on
  satButton.title=on?'切换至地形图':'切换至高清卫星图'
  for(const [id,normal,dim] of [['edge',.65,.13],['road',1,.38],['paths',.78,.94]])map.setPaintProperty(id,'line-opacity',on?dim:normal)
@@ -336,7 +421,7 @@ function setAerial(on){
  map.setPaintProperty('paths','line-color',on?'#f4e4ac':['case',['==',g('t'),6],'#a4502c','#5c6646'])
  for(const k of ['roadlabel','placenames','districts','peaks','title']){
   if(!map.getLayer(k))continue
-  const label={roadlabel:'#646456',placenames:'#334b4e',districts:'#2e494d',peaks:'#654335',title:g('color')}
+  const label={roadlabel:'#374040',placenames:'#334b4e',districts:'#2e494d',peaks:'#654335',title:g('color')}
   map.setPaintProperty(k,'text-color',on?'#ffffff':label[k])
   map.setPaintProperty(k,'text-halo-color',on?'#15242ed9':'#ffffffef')
  }
@@ -355,10 +440,15 @@ window.addEventListener('offline',()=>{if(satEnabled){setAerial(false);message('
 function tiltMode(){
  const on=$('tilt').getAttribute('aria-pressed')!=='true'
  if(!map.getSource('dem'))map.addSource('dem',{type:'raster-dem',tiles:['terrainlocal://{z}/{x}/{y}'],minzoom:bj?7:8,maxzoom:16,tileSize:512,encoding:'terrarium',bounds})
- if(on&&!map.getTerrain())map.setTerrain({source:'dem',exaggeration:bj?1.28:1.4})
+ if(on&&!map.getTerrain()){
+  map.setTerrain({source:'dem',exaggeration:bj?1.28:1.4})
+  // The bundled renderer caches its mesh on first draw. Keep the full-size
+  // terrain textures, limiting subdivisions to the density of source samples.
+  if(!bj&&map.terrain?.meshSize===128)map.terrain.meshSize=map.getZoom()>=14?32:64
+ }
  $('tilt').setAttribute('aria-pressed',on);$('tilt').textContent=on?'2D':'3D'
  const zoom=map.getZoom()
- map.easeTo({pitch:on?55:0,bearing:on?-14:0,zoom:on&&zoom<10?zoom+.6:zoom,duration:600})
+ map.easeTo({pitch:on?55:0,bearing:on?-14:0,zoom:on&&zoom<10?zoom+.6:zoom,duration:440})
  if(!on)map.once('moveend',()=>{if($('tilt').getAttribute('aria-pressed')==='false')map.setTerrain(null)})
 }
 $('tilt').onclick=tiltMode
@@ -396,7 +486,7 @@ function refineHK(){
   if(landsReady&&satEnabled&&map.getZoom()>=16){ map.setMaxZoom(19);$('landsCredit').hidden=false;map.setLayoutProperty('lands','visibility','visible') }
  },300)
 }
-if(!bj)map.on('moveend',refineHK)
+if(!bj)map.on('moveend',()=>{if(satEnabled)refineHK()})
 
 for(const key of ['plus','minus'])$(key).onclick=()=>map.easeTo({zoom:map.getZoom()+(key==='plus'?1:-1),duration:280})
 $('collapse').onclick=()=>{$('collapse').textContent=body.classList.toggle('closed')?'›':'‹'}
@@ -455,6 +545,33 @@ async function groundForLeg(line){
 // Keep the terrain mesh and satellite textures at comparable screen scales.
 // Subdivide a local DEM tile in memory. Never stretch a whole z11 terrain
 // texture across a neighbourhood or claim extra ground observations.
+let elevationWorker,jobNumber=0,unsupported=false
+const outstanding=new Map()
+function elevationTile(z,x,y,signal){
+ if(bj||unsupported||!globalThis.OffscreenCanvas||!globalThis.Worker)return null
+ if(!elevationWorker){
+  elevationWorker=new Worker('dem-worker.js')
+  elevationWorker.onmessage=({data:{id,data,error}})=>{
+   const job=outstanding.get(id)
+   if(!job)return
+   outstanding.delete(id);job.clear()
+   if(error)job.reject(Error(error));else job.resolve({data})
+  }
+  elevationWorker.onerror=()=>{
+   unsupported=true;elevationWorker.terminate()
+   for(const job of outstanding.values()){job.clear();job.reject(Error('高程处理切换至兼容模式'))}
+   outstanding.clear()
+  }
+ }
+ const id=++jobNumber
+ return new Promise((resolve,reject)=>{
+  const abort=()=>{outstanding.delete(id);elevationWorker.postMessage({id,cancel:true});reject(signal.reason)}
+  signal.addEventListener('abort',abort,{once:true})
+  outstanding.set(id,{resolve,reject,clear:()=>signal.removeEventListener('abort',abort)})
+  elevationWorker.postMessage({id,z,x,y})
+ })
+}
+
 maplibregl.addProtocol('terrainlocal',async({url},controller)=>{
  const [z,x,y]=url.split('://')[1].split('/').map(Number)
  if(z<=11){
@@ -462,6 +579,11 @@ maplibregl.addProtocol('terrainlocal',async({url},controller)=>{
   if(!res.ok)throw Error('高程图块缺失')
   return {data:await res.arrayBuffer()}
  }
+ controller.signal.throwIfAborted()
+ try{
+  const task=elevationTile(z,x,y,controller.signal)
+  if(task)return await task
+ }catch(e){controller.signal.throwIfAborted()}
  const f=2**(z-11),key=Math.floor(x/f)+'-'+Math.floor(y/f)
  const t=await readCell(key)
  controller.signal.throwIfAborted()

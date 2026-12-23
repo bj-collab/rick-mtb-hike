@@ -2,7 +2,17 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 28L14 4l8 13 3-7 7 18H1' fill='%23087661'/%3E%3C/svg%3E"><title>北京徒步 · Rick的户外地图</title>
 <meta name="description" content="探索北京山林步道、山顶与沿途风景，查看海拔剖面、补给和交通，规划自己的徒步路线。">
-<link rel="stylesheet" href="maplibre-gl.css"><style>*{box-sizing:border-box} [hidden]{display:none!important}
+<script>
+const params=new URLSearchParams(location.search)
+window.walkStandalone=params.has('offline')||!navigator.onLine
+if(!window.walkStandalone){
+ params.set('sport','hike')
+ location.replace('../?'+params.toString()+location.hash)
+}else{
+ const css=document.createElement('link')
+ css.rel='stylesheet';css.href='maplibre-gl.css';document.head.append(css)
+}
+</script><style>*{box-sizing:border-box} [hidden]{display:none!important}
 :root{--ink:#172a30;--sub:#627377;--border:#dde5e3;--paper:#fff;--lite:#f1f5f4;--accent:#087661;--tint:#e2f5ef;--gap:20px;--width:348px;--shadow:0 4px 18px #123f4920,0 1px 4px #13383b21;--left:calc(var(--width) + var(--gap)*2);--floor:36px}
 body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft Yahei",sans-serif;background:#aed8e6;color:var(--ink);font-variant-numeric:tabular-nums}
 body,h1,h2,h3,p{margin:0}h1{font-size:19px;letter-spacing:-.5px}h2{font-size:18px}h3{font-size:15px}a,button{color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}button,input,select{font:inherit;border:0;background:none;color:inherit}button{padding:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;transition:background .16s,transform .16s}button:disabled{opacity:.45;cursor:default}button:active:not(:disabled){transform:scale(.965)}:focus-visible{outline:3px solid #4ca78b}button svg,a svg,i svg{width:19px;height:19px;flex:none;vertical-align:middle}a:hover{color:var(--accent)}.muted,small{color:var(--sub);font-size:12px}
@@ -93,7 +103,7 @@ nav a{gap:4px;white-space:nowrap}
 
 #imageryCredit{pointer-events:auto;text-align:right}#imageryCredit img{vertical-align:middle}#imageryCredit a{color:white} @media(max-width:780px){.viewing #credits{top:97px}}
 </style>
-<link rel="preload" as="script" href="maplibre-gl.js" fetchpriority="high"><link rel="preload" href="catalog.json" as="fetch" crossorigin="anonymous"><link rel="preload" href="photos.json" as="fetch" crossorigin="anonymous">
+
 </head><body>
 <main id="map" aria-label="北京徒步地图"></main>
 <div id="imageryCredit" hidden>Esri · Vantor · Earthstar Geographics · GIS Community</div>
@@ -142,7 +152,12 @@ nav a{gap:4px;white-space:nowrap}
 <div id="credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <button id="about">高程与来源</button></div>
 <div role="status" id="msg" hidden></div>
 <dialog id="modal"><button id="dismiss" aria-label="关闭">×</button><div id="inside"></div></dialog>
-<script src="maplibre-gl.js"></script><script>
+<script>
+if(window.walkStandalone){
+ const lib=document.createElement('script')
+ lib.src='maplibre-gl.js'
+ lib.onerror=()=>document.getElementById('list').textContent='离线地图尚未就绪，请联网后打开离线地图并下载。'
+ lib.onload=()=>{
 // Use metres travelled rather than GPS point count. Never use screen pixels,
 // zoom or chart exaggeration to compute ascent. Disjoint spans reset the filter.
 function grades(parts){
@@ -666,7 +681,7 @@ function view(r,plan=false){
  $('browse').hidden=!!r||plan;$('detail').hidden=!r;$('planner').hidden=!plan
  $('plan').innerHTML=plan?'退出规划':icon('route')+'规划徒步'
  $('options').hidden=true;tracks();profile(r)
- history.replaceState(null,'',location.pathname+(r?'?trail='+r.id:''))
+ history.replaceState(null,'',location.pathname+'?offline=1'+(r?'&trail='+r.id:''))
 }
 function choose(r){
  if(!r)return
@@ -839,4 +854,7 @@ $('offline').onclick=async()=>{
 
 
 
+}
+ document.head.append(lib)
+}
 </script></body></html>

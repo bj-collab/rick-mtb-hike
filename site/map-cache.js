@@ -1,12 +1,12 @@
 // Scope all keys to this project. Never store GPS drafts, satellite images or external responses.
 const prefix='rick-beijing-'+new URL(self.registration.scope).pathname+'-'
-const version=prefix+'2920b251ca'
+const version=prefix+'2f6ed4c9fb'
 const home=self.registration.scope
 const cacheReady=caches.open(version)
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  await self.skipWaiting()
  // Prime only from the browser HTTP cache. Never download a duplicate map on first visit.
- await Promise.all(['','app-2920b251ca.js'].map(async name=>{
+ await Promise.all(['','app-2f6ed4c9fb.js'].map(async name=>{
   try{
    const url=home+name
    const cached=await fetch(url,{mode:'same-origin',cache:'only-if-cached'})
@@ -35,7 +35,7 @@ self.addEventListener('fetch',event=>{
  if(req.method!=='GET'||req.headers.has('Range')||!req.url.startsWith(home))return
  const rel=req.url.slice(home.length).split('?')[0]
  const entry=req.mode==='navigate'&&(rel===''||rel==='index.html')
- if(!entry&&!/^(?:app-[0-9a-f]+\.js|data\/(?:editor|labels)\.js|thumbs\/ride-\w+\.webp|compact\/[\w-]+\.bin|maps\/[\w-]+\.js)$/.test(rel))return
+ if(!entry&&!/^(?:app-[0-9a-f]+\.js|data\/(?:editor|labels|walk)\.js|thumbs\/ride-\w+\.webp|hike\/(?:thumb\/[\w-]+\.webp|nearby\/[\d-]+\.json|catalog\.json|photos\.json|route-worker\.js)|compact\/[\w-]+\.bin|maps\/[\w-]+\.js)$/.test(rel))return
  const key=entry?home:req
  const lookup=cacheReady.then(cache=>cache.match(key)).catch(()=>undefined)
  // Revalidate the last usable entry without blocking the map on a slow international connection.
